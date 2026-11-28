@@ -673,7 +673,8 @@ function loadReport(id) {
   }).catch(function (e) { showMsg('Report failed: ' + e.message, 'err'); });
 }
 
-function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
+// ESC_QUOTES_V1 (2026-11-28): also escapes " and ' so a value is safe inside an HTML attribute.
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 </script>
 </body>
 </html>

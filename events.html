@@ -220,7 +220,8 @@ const STOP_OPTIONS = [
 function isoToday() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
 function isoPlus(n) { const d = new Date(Date.now() + n * 864e5); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
 
-function esc(s) { const d = document.createElement('div'); d.textContent = (s == null ? '' : String(s)); return d.innerHTML; }
+// ESC_QUOTES_V1 (2026-11-28): also escapes " and ' so a value is safe inside an HTML attribute.
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function fmtDay(d) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) return '';
   const dt = new Date(d + 'T12:00:00Z');

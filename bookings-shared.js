@@ -107,7 +107,8 @@ async function loadUserVenues() {
 }
 
 /* ── Common UI helpers ─────────────────────────────────────── */
-function esc(s) { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+// ESC_QUOTES_V1 (2026-11-28): also escapes " and ' so a value is safe inside an HTML attribute.
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function fmtMoney(n) {
   if (n == null || isNaN(n)) return '$0.00';
   return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
