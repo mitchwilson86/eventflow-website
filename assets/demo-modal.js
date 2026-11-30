@@ -50,13 +50,13 @@
         '<form novalidate>' +
           '<div class="row">' +
             '<div><label for="efd-name">Your name *</label>' +
-              '<input id="efd-name" name="name" required autocomplete="name"></div>' +
+              '<input id="efd-name" name="name" required maxlength="120" autocomplete="name"></div>' +
             '<div><label for="efd-email">Work email *</label>' +
-              '<input id="efd-email" name="email" type="email" required autocomplete="email"></div>' +
+              '<input id="efd-email" name="email" type="email" required maxlength="200" autocomplete="email"></div>' +
           '</div>' +
           '<div class="row">' +
             '<div><label for="efd-company">Venue / company</label>' +
-              '<input id="efd-company" name="company" autocomplete="organization"></div>' +
+              '<input id="efd-company" name="company" maxlength="200" autocomplete="organization"></div>' +
             '<div><label for="efd-venue-type">Venue type</label>' +
               '<select id="efd-venue-type" name="venue_type">' +
                 '<option value="">Select…</option>' +
@@ -68,7 +68,10 @@
               '</select></div>' +
           '</div>' +
           '<label for="efd-notes">Anything we should know? (optional)</label>' +
-          '<textarea id="efd-notes" name="notes" placeholder="Tell us about your private-events volume, current tools, etc."></textarea>' +
+          '<textarea id="efd-notes" name="notes" maxlength="2000" placeholder="Tell us about your private-events volume, current tools, etc."></textarea>' +
+          // DEMO_FORM_LIMITS_V1: a box people never see. Form robots fill it in, and EventFlow then ignores the request.
+          '<div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true">' +
+            '<input name="ef_confirm" type="text" tabindex="-1" autocomplete="off"></div>' +
           '<div class="actions">' +
             '<button type="button" class="ef-demo-btn ghost" data-demo-cancel>Cancel</button>' +
             '<button type="submit" class="ef-demo-btn primary">Request demo</button>' +
@@ -191,6 +194,7 @@
       company: form.company.value.trim(),
       venue_type: form.venue_type.value,
       notes: form.notes.value.trim(),
+      website: form.ef_confirm ? form.ef_confirm.value : '',
       source_page: location.pathname + location.search,
       landing_page: String((visit && visit.landing) || ''),
       referrer_host: String((visit && visit.referrer) || '')
@@ -208,6 +212,7 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
     }).then(function (res) {
+      if (res.status === 429) throw new Error('we are getting a lot of requests right now');
       if (!res.ok) throw new Error('Request failed (' + res.status + ')');
       bodyEl.style.display = 'none';
       successEl.style.display = '';
