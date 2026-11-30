@@ -1,0 +1,103 @@
+{
+  "success": true,
+  "ready": true,
+  "client_slug": "harborview-demo",
+  "base_date": "2026-08-21",
+  "run_at": "2026-08-21T12:30:00.000Z",
+  "counts": {
+    "needs_you": 2,
+    "in_progress": 4,
+    "coming_up": 6,
+    "gone_quiet": 1
+  },
+  "items": [
+    {
+      "section": "needs_you",
+      "name": "Priya Raman",
+      "date": "2026-08-23",
+      "next": "Reply to her budget question on the December minimum",
+      "guests": 60,
+      "room": "Main Dining Room",
+      "value": 9600,
+      "stage": "Handed off 11h ago",
+      "detail": "Why: she asked for a discount on the December minimum."
+    },
+    {
+      "section": "needs_you",
+      "name": "Dana Kowalski",
+      "date": "2026-08-26",
+      "next": "Review the draft reply for the rehearsal dinner",
+      "guests": 24,
+      "room": "Private Dining Room",
+      "value": 3100,
+      "stage": "Handed off 1d ago",
+      "detail": "Why: the assistant was not sure enough to send its reply."
+    },
+    {
+      "section": "coming_up",
+      "name": "Okafor anniversary dinner",
+      "date": "2026-08-21",
+      "next": "Booked for 18 in the Terrace Room, tonight",
+      "guests": 18,
+      "room": "Terrace Room",
+      "value": 2450,
+      "stage": "Booked, deposit $500",
+      "detail": "Menu chosen."
+    },
+    {
+      "section": "coming_up",
+      "name": "Lindqvist team offsite lunch",
+      "date": "2026-08-24",
+      "next": "Booked for 32, menu chosen",
+      "guests": 32,
+      "room": "Main Dining Room",
+      "value": 3900,
+      "stage": "Booked",
+      "detail": "Menu chosen, final count due two days before."
+    },
+    {
+      "section": "in_progress",
+      "name": "Marcus Webb",
+      "date": "2026-08-26",
+      "next": "Courtesy hold in place, waiting on his deposit",
+      "guests": 40,
+      "room": "Terrace Room",
+      "value": 5200,
+      "stage": "Tentative hold",
+      "detail": "Courtesy hold placed for his 40th birthday dinner."
+    },
+    {
+      "section": "coming_up",
+      "name": "Harbor Rowing Club banquet",
+      "date": "2026-08-27",
+      "next": "Booked for 55 in the Main Dining Room",
+      "guests": 55,
+      "room": "Main Dining Room",
+      "value": 7400,
+      "stage": "Booked",
+      "detail": "Contract signed."
+    },
+    {
+      "section": "in_progress",
+      "name": "Elena Fuentes",
+      "date": "2026-09-04",
+      "next": "Menu link sent, waiting on her choices",
+      "guests": 28,
+      "room": "Private Dining Room",
+      "value": 3600,
+      "stage": "Choosing their menu",
+      "detail": "Menu link sent four days ago."
+    },
+    {
+      "section": "gone_quiet",
+      "name": "Tom Albrecht",
+      "date": "2026-09-12",
+      "next": "No answer in 9 days, check-in goes out tomorrow",
+      "guests": 45,
+      "room": "Terrace Room",
+      "value": 5800,
+      "stage": "Gone quiet",
+      "detail": "No word from Tom in 9 days."
+    }
+  ]
+}

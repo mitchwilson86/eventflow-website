@@ -17,6 +17,8 @@
     "booked_events_30d": 6,
     "booked_revenue_30d": 21480,
     "booked_missing_sales": 0,
+    "booked_revenue_30d_last_year": 19400,
+    "booked_events_30d_last_year": 5,
     "pipeline_value": null,
     "pipeline_leads": null
   },
