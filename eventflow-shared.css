@@ -661,3 +661,68 @@ thead th.sorted .sort-arrow { opacity: 1; color: var(--orange); }
   .top-bar { padding: 12px 16px; }
   .mini-kpi-row { flex-direction: column; }
 }
+
+/* ═══ SHELL_LOOK_V2 (2026-11-30): the dashboard home page's look for every signed-in page ═══
+   Dark side menu (slim with icons on wide screens, opens on hover or keyboard focus, the page slides
+   over), soft page background, rounded cards. Scoped to pages that have the app layout, so guest pages
+   that share this stylesheet (menu, contract, sign, review, ...) are untouched. */
+body:has(.app-layout) { background: #EEF2F4; }
+.app-layout .top-bar { background: transparent; border-bottom: none; }
+
+.sidebar { background: var(--dark-navy); border-right: none; }
+.sidebar-brand { border-bottom: 1px solid rgba(255,255,255,.08); padding: 18px 18px 16px; white-space: nowrap; }
+.sidebar-brand .brand-logo { color: var(--cream); display: flex; align-items: center; }
+.sidebar-brand .brand-logo::before {
+  content: 'E'; flex: 0 0 36px; width: 36px; height: 36px; border-radius: 12px;
+  background: var(--orange); color: #fff; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 22px; margin-right: 22px;
+}
+.sidebar-brand .venue-name { color: #8FAAB8; }
+.sidebar-brand .brand-venue-select { background: #0A2A3F; border-color: #12384F; color: #C5D8E2; }
+.sidebar-nav { padding: 14px 12px; overflow-x: hidden; }
+.nav-item { color: #9FB3BF; border-left: none; padding: 12px 14px; border-radius: 14px; gap: 16px; white-space: nowrap; margin-bottom: 4px; }
+.nav-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+.nav-item.active { background: var(--cream); color: var(--dark-navy); }
+.sidebar .nav-note { color: #9FB3BF; white-space: normal; }
+.sidebar-footer { border-top: 1px solid rgba(255,255,255,.08); white-space: nowrap; }
+.sidebar-footer .user-email { color: #8FAAB8; }
+.sidebar-footer .logout-btn { border-color: rgba(255,255,255,.18); color: #C5D8E2; }
+.sidebar-footer .logout-btn:hover { border-color: #fca5a5; color: #fecaca; background: rgba(239,68,68,.12); }
+
+@media (min-width: 1025px) {
+  .sidebar {
+    top: 14px; left: 14px; bottom: 14px; width: 72px; border-radius: 24px; overflow: hidden;
+    transition: width .18s ease; box-shadow: 0 10px 30px rgba(0,21,36,.25);
+  }
+  .sidebar:hover, .sidebar:focus-within { width: 256px; }
+  .main-content { margin-left: 100px; transition: margin-left .18s ease; }
+  /* the page slides over while the side menu is open, so nothing is covered */
+  .app-layout:has(.sidebar:hover) .main-content,
+  .app-layout:has(.sidebar:focus-within) .main-content { margin-left: 284px; }
+  .sidebar .nav-item span, .sidebar .venue-name, .sidebar .brand-venue-select,
+  .sidebar .admin-badge, .sidebar .nav-note, .sidebar-footer > * { transition: opacity .15s ease; }
+  .sidebar:not(:hover):not(:focus-within) .nav-item span,
+  .sidebar:not(:hover):not(:focus-within) .venue-name,
+  .sidebar:not(:hover):not(:focus-within) .brand-venue-select,
+  .sidebar:not(:hover):not(:focus-within) .admin-badge,
+  .sidebar:not(:hover):not(:focus-within) .nav-note,
+  .sidebar:not(:hover):not(:focus-within) .sidebar-footer > * { opacity: 0; pointer-events: none; }
+  .sidebar .nav-note { width: 220px; }
+  /* a full-width banner above the layout (the sample-data strip) starts clear of the floating side menu */
+  .demo-banner:has(+ .app-layout) { margin: 14px 28px 0 128px; border: 1px solid #fcd34d; border-radius: 16px; }
+}
+
+/* Rounded cards */
+.app-layout .panel {
+  border: none; border-radius: 22px;
+  box-shadow: 0 1px 2px rgba(0,21,36,.04), 0 8px 24px rgba(0,21,36,.05);
+}
+.app-layout .kpi-card {
+  border-radius: 22px; border-top-color: transparent; border-right-color: transparent; border-bottom-color: transparent;
+  box-shadow: 0 1px 2px rgba(0,21,36,.04), 0 8px 24px rgba(0,21,36,.05);
+}
+.app-layout .stat-item, .app-layout .mini-kpi { border: none; border-radius: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar, .main-content { transition: none; }
+}
