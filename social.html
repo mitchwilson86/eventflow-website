@@ -54,6 +54,13 @@
     .sp-loader { text-align: center; color: var(--text-secondary); padding: 48px 0; font-size: 14px; }
     .sp-pic { display: block; width: 100%; max-width: 320px; height: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 6px; }
     .sp-pic-note { display: block; font-size: 13px; color: var(--text-secondary); margin-top: 6px; }
+    .sp-shape { padding: 10px 14px 0; font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
+    .sp-shape b { color: var(--teal); font-weight: 600; }
+    .sp-strip { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px 0; }
+    .sp-strip a { display: block; line-height: 0; }
+    .sp-strip img { width: 84px; height: auto; border: 1px solid var(--border); border-radius: 6px; }
+    .sp-strip.one img { width: 200px; border-radius: 10px; }
+    .sp-batch-shapes { font-size: 13px; color: var(--text-secondary); margin: 6px 0 0 0; line-height: 1.5; }
     .sp-batch-row { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin: 0 0 10px 0; }
     .sp-batch-row .sp-eyebrow { margin-bottom: 4px; }
     .sp-batch-title { font-size: 16px; font-weight: 600; color: var(--text-primary); margin: 0 0 2px 0; line-height: 1.35; }
@@ -211,6 +218,54 @@ function fmtWhen(iso) {
   } catch (e) { return ''; }
 }
 
+/* SOCIAL_FORMAT_PAGE_V1 (2026-11-30): how one post goes out on one platform, from media.formats (SOCIAL_FORMAT_MIX_V1,
+   the weekly rotation). Returns null when there is nothing to say (videos, and older picture posts, which keep the
+   "Picture or video" row below). pics = the pictures that platform gets, in order. */
+var SHORT = { linkedin_personal: 'Your LinkedIn', linkedin_page: 'LinkedIn page', instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok' };
+function httpsOnly(list) { return (Array.isArray(list) ? list : []).filter(function (u) { return /^https:\/\//.test(String(u || '')); }); }
+function shapeOf(c, p) {
+  var m = (c && c.media) || {};
+  if (m.type === 'video') return null;
+  var fm = (m.formats && typeof m.formats === 'object') ? m.formats : null;
+  if (!fm) {
+    if (!m.type && (p === 'linkedin_personal' || p === 'linkedin_page')) return { key: 'text', text: 'Words only, no picture', short: 'words only', pics: [] };
+    return null;
+  }
+  var f = fm[p];
+  var own = m.source === 'mitchell';
+  var slides = m.source === 'slides' ? httpsOnly(m.urls) : [];
+  var n = slides.length || Number(m.slide_count) || 0;
+  var one = httpsOnly([m.url]);
+  if (f === 'text') return { key: 'text', text: 'Words only, no picture', short: 'words only', pics: [] };
+  if (own) return f ? { key: 'picture', text: 'One picture (your own)', short: 'your picture', pics: one } : null;
+  if (f === 'picture') {
+    var single = slides.length ? httpsOnly([m.single_url || slides[0]]) : one;
+    return { key: 'picture', text: 'One picture', short: 'one picture', pics: single };
+  }
+  if (f === 'carousel') return { key: 'carousel', text: 'A carousel of ' + n + ' pictures that people swipe through', short: 'carousel of ' + n, pics: slides };
+  if (f === 'slideshow') return { key: 'slideshow', text: 'A slideshow of ' + n + ' pictures. It lands in the TikTok app, where you pick a sound and post it.', short: 'slideshow of ' + n, pics: slides };
+  return null;
+}
+function shapeEl(sh, withPics) {
+  var frag = document.createDocumentFragment();
+  var d = document.createElement('div'); d.className = 'sp-shape';
+  var b = document.createElement('b'); b.textContent = 'Goes out as: '; d.appendChild(b);
+  d.appendChild(document.createTextNode(sh.text));
+  frag.appendChild(d);
+  if (withPics && sh.pics.length) {
+    var strip = document.createElement('div'); strip.className = 'sp-strip' + (sh.pics.length === 1 ? ' one' : '');
+    sh.pics.forEach(function (u, i) {
+      var a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener';
+      var img = document.createElement('img'); img.src = u; img.loading = 'lazy';
+      img.alt = sh.pics.length === 1 ? 'The picture for this post' : 'Picture ' + (i + 1) + ' of ' + sh.pics.length;
+      a.appendChild(img); strip.appendChild(a);
+    });
+    frag.appendChild(strip);
+  }
+  return frag;
+}
+function hasFormats(c) { var m = (c && c.media) || {}; return !!(m.formats && typeof m.formats === 'object') && m.type !== 'video'; }
+
 function render() {
   document.getElementById('loader').style.display = 'none';
   document.getElementById('error').style.display = 'none';
@@ -224,13 +279,22 @@ function render() {
   (ctx.platforms || []).forEach(function (p) {
     var wrap = document.createElement('div'); wrap.className = 'sp-platform';
     var h = document.createElement('h3'); h.textContent = LABELS[p] || p; wrap.appendChild(h);
+    var sh = shapeOf(ctx, p);
+    if (sh) wrap.appendChild(shapeEl(sh, true));
     var t = document.createElement('p'); t.className = 'sp-text'; t.textContent = (ctx.body_by_platform || {})[p] || ''; wrap.appendChild(t);
     box.appendChild(wrap);
   });
   var m = ctx.media || {};
   var mediaEl = document.getElementById('media');
   mediaEl.innerHTML = '';
-  if (m.type === 'image' && /^https:\/\//.test(String(m.url || ''))) {
+  if (hasFormats(ctx)) {
+    /* SOCIAL_FORMAT_PAGE_V1: the pictures are shown under each platform above, so this row only says how to swap them. */
+    if (m.source === 'card' || m.card_url) {
+      var fn = document.createElement('span'); fn.className = 'sp-pic-note';
+      fn.textContent = m.source === 'card' ? 'Want your own picture instead of the card? Use Edit and paste its link.' : 'Clear the picture box in Edit to go back to the card.';
+      mediaEl.appendChild(fn);
+    }
+  } else if (m.type === 'image' && /^https:\/\//.test(String(m.url || ''))) {
     /* SOCIAL_CARD_V1: show the picture itself (the stat card, or Mitchell's own), so he approves exactly what goes out. */
     var onIg = (ctx.platforms || []).indexOf('instagram') !== -1;
     var cap = document.createElement('span');
@@ -337,6 +401,8 @@ function openEditor() {
   (ctx.platforms || []).forEach(function (p) {
     var wrap = document.createElement('div'); wrap.className = 'sp-platform';
     var h = document.createElement('h3'); h.textContent = LABELS[p] || p; wrap.appendChild(h);
+    var sh = shapeOf(ctx, p);
+    if (sh) { var shBox = document.createElement('div'); shBox.style.paddingBottom = '10px'; shBox.appendChild(shapeEl(sh, false)); wrap.appendChild(shBox); }
     var ta = document.createElement('textarea'); ta.id = 'edit-' + p; ta.value = (ctx.body_by_platform || {})[p] || ''; wrap.appendChild(ta);
     var c = document.createElement('div'); c.className = 'sp-count'; c.id = 'count-' + p; wrap.appendChild(c);
     ta.addEventListener('input', function () { updateCount(p); });
@@ -349,8 +415,15 @@ function openEditor() {
   /* SOCIAL_CARD_V1: with a stat card the box is for Mitchell's OWN picture only; empty keeps (or brings back) the card,
      so a post on Instagram never loses its picture (the database enforces the same rule). */
   var hasCard = m.source === 'card' || !!m.card_url;
-  document.getElementById('edit-image-label').textContent = hasCard
+  /* SOCIAL_FORMAT_PAGE_V1: say what a pasted picture does to this week's shapes. A card post keeps its shapes (the
+     database keeps media.formats); a carousel is swapped whole for the one picture (as it always was). */
+  var wordsOnly = hasFormats(ctx) && (ctx.platforms || []).some(function (p) { return ((ctx.media || {}).formats || {})[p] === 'text'; });
+  document.getElementById('edit-image-label').textContent = (hasCard && hasFormats(ctx))
+    ? 'Your own picture instead of the card (optional): paste a link that starts with https://. Leave it empty to keep the card. Your picture goes where the card would go' + (wordsOnly ? ', so a platform marked words only stays words only.' : '.')
+    : hasCard
     ? 'Your own picture instead of the stat card (optional): paste a link that starts with https://. Leave it empty to keep the stat card.'
+    : m.source === 'slides'
+    ? 'Your own picture (optional): paste a link that starts with https://. Careful: this swaps the whole carousel for your one picture on every platform' + ((ctx.platforms || []).indexOf('tiktok') !== -1 ? ', the TikTok slideshow is dropped,' : '') + ' and the carousel cannot be brought back from this page.'
     : 'Your own picture (optional): paste a link that starts with https://';
   document.getElementById('edit-image').value = (m.type === 'image' && m.url && m.source !== 'card') ? m.url : '';
   document.getElementById('view-mode').style.display = 'none';
@@ -511,6 +584,12 @@ function renderBatch() {
       var sn = document.createElement('p'); sn.className = 'sp-batch-snip';
       sn.textContent = body.length > 160 ? body.slice(0, 157).replace(/\s+\S*$/, '') + '...' : body;
       row.appendChild(sn);
+    }
+    /* SOCIAL_FORMAT_PAGE_V1: this week's shape per platform, one line. */
+    var shapes = (c.platforms || []).map(function (p) { var sh = shapeOf(c, p); return (sh && hasFormats(c)) ? (SHORT[p] || p) + ': ' + sh.short : ''; }).filter(Boolean);
+    if (shapes.length) {
+      var sl = document.createElement('p'); sl.className = 'sp-batch-shapes'; sl.textContent = 'Goes out as: ' + shapes.join(' · ');
+      row.appendChild(sl);
     }
     var st = document.createElement('p'); st.className = 'sp-batch-state';
     var s = c.expired ? 'expired' : c.status;
