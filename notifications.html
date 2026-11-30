@@ -144,29 +144,29 @@ function loadSMSData() {
   table.style.display = 'none';
   empty.style.display = 'none';
 
-  // SMS_LIST_KEY_V1 (2026-11-28, security audit): the sign-up list no longer answers without a key, and a key
-  // must never sit in a web page. Until the list is served through the signed-in dashboard (one venue's rows
-  // only), this page shows a note instead of the table. The fetch below is kept for that version and never runs.
-  loading.style.display = 'none';
-  empty.textContent = 'The list of enrolled staff is not shown here right now. To see or change who gets text alerts, ask your EventFlow contact.';
-  empty.style.display = 'block';
-  return;
-
-  fetch(SMS_URL)
-    .then(function(r) { return r.json(); })
+  // STAFF_ALERT_LIST_V1 (2026-11-30): the list is read through the signed-in dashboard, which hands back only
+  // THIS venue's sign-ups (the list's key stays on the server; SMS_LIST_KEY_V1 closed the open address 11/28).
+  var NOTE = 'The list of enrolled staff is not shown here right now. To see or change who gets text alerts, ask your EventFlow contact.';
+  var slug = currentClient && currentClient.slug;
+  if (!slug) { loading.style.display = 'none'; empty.textContent = NOTE; empty.style.display = 'block'; return; }
+  EF_SHELL.api({ action: 'get_staff_alerts', client_slug: slug })
     .then(function(data) {
+      if (!currentClient || currentClient.slug !== slug) return; // the venue was switched while this was loading
       loading.style.display = 'none';
+      if (!data || data.success !== true || data.available === false) { empty.textContent = NOTE; empty.style.display = 'block'; return; }
       var rows = data.rows || [];
-      if (rows.length === 0) { empty.style.display = 'block'; return; }
+      if (rows.length === 0) { empty.textContent = 'Nobody at this venue has signed up for text alerts yet.'; empty.style.display = 'block'; return; }
       tbody.innerHTML = rows.map(function(r) {
-        var statusClass = r.status === 'active' ? 'badge-green' : r.status === 'pending' ? 'badge-yellow' : 'badge-gray';
-        var ts = r.timestamp ? new Date(r.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '--';
+        var st = String(r.status || '').toLowerCase();
+        var statusClass = st === 'active' ? 'badge-green' : st === 'pending' ? 'badge-yellow' : 'badge-gray';
+        var d = r.timestamp ? new Date(r.timestamp) : null;
+        var ts = d && !isNaN(d.getTime()) ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '--';
         return '<tr>' +
           '<td>' + esc(r.first || '') + ' ' + esc(r.last || '') + '</td>' +
           '<td>' + esc(r.role || '--') + '</td>' +
           '<td>' + esc(r.venue || '--') + '</td>' +
           '<td>' + esc(r.phone || '--') + '</td>' +
-          '<td>' + (r.consent === 'yes' || r.consent === true ? '<span class="badge badge-green">Yes</span>' : '<span class="badge badge-gray">No</span>') + '</td>' +
+          '<td>' + (String(r.consent).toLowerCase() === 'yes' || r.consent === true ? '<span class="badge badge-green">Yes</span>' : '<span class="badge badge-gray">No</span>') + '</td>' +
           '<td>' + ts + '</td>' +
           '<td><span class="badge ' + statusClass + '">' + esc(r.status || 'unknown') + '</span></td>' +
           '</tr>';
@@ -174,8 +174,10 @@ function loadSMSData() {
       table.style.display = 'table';
     })
     .catch(function(err) {
-      loading.textContent = 'Unable to load enrollment data.';
-      console.error('SMS fetch error:', err);
+      loading.style.display = 'none';
+      empty.textContent = NOTE;
+      empty.style.display = 'block';
+      console.error('Staff alert list error:', err);
     });
 }
 
