@@ -106,9 +106,121 @@
     @media (max-width: 700px) { .vf-grid2 { grid-template-columns: 1fr; } .vb-space { flex-direction: column; } .vb-photo-row { grid-template-columns: 1fr; } }
     #signin-screen, #venue-app { display: none; }
     .vb-signin-wrap { max-width: 520px; margin: 60px auto; padding: 0 20px; }
+    /* ═══ VENUE_TILES_V1 (2026-11-30): full-width Venue page. One header, one pill tab bar and one card style on
+       every tab; form cards start as summary tiles and open across the page to edit. Scoped to body.venue-v2.
+       Nothing here touches what is saved or how: the fields, ids and save buttons are the same elements. ═══ */
+    @media (min-width: 1025px) { body.venue-v2 .top-bar { display: none; } }
+    body.venue-v2 .dash-body { max-width: 1480px; padding-top: 22px; }
+    .vt-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+    .vt-name { font-size: 26px; font-weight: 700; color: var(--text-primary); line-height: 1.2; }
+    .vt-live { display: inline-block; font-size: 11.5px; font-weight: 600; border-radius: 999px; padding: 3px 11px; margin-left: 12px; vertical-align: 4px; background: #DDF1EC; color: var(--teal-dark); }
+    .vt-live.off { background: var(--cream); color: var(--burnt); }
+    .vt-saved { font-size: 12.5px; color: var(--text-muted); }
+
+    body.venue-v2 .vb-tabs { display: inline-flex; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; background: #fff; border-bottom: none;
+      border-radius: 999px; padding: 5px; gap: 2px; margin-bottom: 18px; box-shadow: 0 1px 2px rgba(0,21,36,.05), 0 6px 18px rgba(0,21,36,.04); }
+    body.venue-v2 .vb-tab { border-bottom: none; margin: 0; border-radius: 999px; padding: 9px 18px; font-weight: 600; white-space: nowrap;
+      transition: background .15s ease, color .15s ease; }
+    body.venue-v2 .vb-tab:hover { background: var(--bg-inset); }
+    body.venue-v2 .vb-tab.active { background: var(--dark-navy); color: #fff; }
+
+    body.venue-v2 .vb-panel { max-width: none; }
+    body.venue-v2 .vb-panel.active { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 18px; align-items: start; }
+    body.venue-v2 .vb-panel > * { grid-column: 1 / -1; min-width: 0; }
+    body.venue-v2 .vb-panel > .panel { margin-bottom: 0; margin-top: 0 !important; padding: 22px 24px; }
+    body.venue-v2 .vb-panel.active > * { animation: vt-rise .34s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--vt-i, 0) * 45ms); }
+    @keyframes vt-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    /* Setup keeps its cards open, two across */
+    body.venue-v2 #panel-setup > .panel { grid-column: span 3; }
+    @media (min-width: 1101px) {
+      body.venue-v2 #panel-setup.active { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      body.venue-v2 #panel-setup > .panel { grid-column: auto; }
+      body.venue-v2 #panel-setup > .panel:first-child { grid-column: 1 / -1; }
+    }
+
+    /* Tiles */
+    body.venue-v2 .vt-tile { position: relative; transition: transform .15s ease, box-shadow .15s ease; }
+    body.venue-v2 .vb-panel > .vt-tile:not(.vt-open) { grid-column: auto; cursor: pointer; min-height: 150px; display: flex; flex-direction: column; }
+    body.venue-v2 .vt-tile:not(.vt-open):hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(0,21,36,.05), 0 14px 32px rgba(0,21,36,.10); }
+    body.venue-v2 .vt-tile:not(.vt-open):focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+    body.venue-v2 .vt-tile > h3 { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 0 12px; margin-bottom: 10px; font-size: 16px; line-height: 1.3; }
+    body.venue-v2 .vt-tile > h3 .vb-h-hint { grid-column: 2; grid-row: 2; margin: 3px 0 0; }
+    body.venue-v2 .vt-tile:not(.vt-open) > h3 .vb-h-hint { display: none; }
+    .vt-badge { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; }
+    .vt-badge svg { width: 20px; height: 20px; }
+    .vt-c1 .vt-badge { background: linear-gradient(135deg, #FFECD1, #FFD3A1); color: #9A3F0B; }
+    .vt-c2 .vt-badge { background: linear-gradient(135deg, #DDF1EC, #B5E0D8); color: var(--teal-dark); }
+    .vt-c3 .vt-badge { background: #E3ECF7; color: #1E4E8C; }
+    .vt-c4 .vt-badge { background: #F1E9FB; color: #5B2E91; }
+    .vt-sum { font-size: 13.5px; color: var(--text-secondary); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .vt-sum strong { color: var(--text-primary); font-weight: 600; }
+    .vt-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 14px; font-size: 12px; }
+    .vt-chip { background: var(--bg-inset); color: var(--text-secondary); font-weight: 600; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+    .vt-chip.todo { background: #FFE1BD; color: #9A3F0B; }
+    .vt-chip.dirty { background: var(--cream); color: var(--burnt); }
+    .vt-editlink { font-weight: 600; color: var(--teal); white-space: nowrap; }
+    body.venue-v2 .vf-field label.vf-check { text-transform: none; letter-spacing: 0; }
+    .vt-close { grid-column: 3; grid-row: 1; border: none; background: var(--bg-inset); color: var(--text-primary); font: inherit; font-size: 12.5px; font-weight: 600;
+      border-radius: 999px; padding: 6px 14px; cursor: pointer; display: none; }
+    .vt-close:hover { background: var(--border); }
+    body.venue-v2 .vt-tile:not(.vt-open) > .vt-body { display: none; }
+    body.venue-v2 .vt-open { box-shadow: 0 0 0 2px var(--teal), 0 14px 36px rgba(0,21,36,.10); }
+    body.venue-v2 .vt-open > .vt-sum, body.venue-v2 .vt-open > .vt-meta { display: none; }
+    body.venue-v2 .vt-open .vt-close { display: inline-block; }
+    body.venue-v2 .vt-open > .vt-body { animation: vt-rise .28s ease both; padding-top: 6px; }
+    @media (min-width: 1101px) {
+      /* an open card lays its fields out two across */
+      body.venue-v2 .vt-open > .vt-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; align-items: start; }
+      body.venue-v2 .vt-open > .vt-body > :not(.vf-field):not(.vf-grid2) { grid-column: 1 / -1; }
+      body.venue-v2 .vt-open > .vt-body > :only-child { grid-column: 1 / -1; }
+    }
+
+    /* The tab's own Save button becomes a bar that stays in view */
+    body.venue-v2 .vb-panel > .vb-actions { order: 50; position: sticky; bottom: 16px; z-index: 5; margin: 0; background: #fff; border-radius: 18px;
+      padding: 12px 16px; box-shadow: 0 2px 4px rgba(0,21,36,.06), 0 12px 32px rgba(0,21,36,.14); }
+    body.venue-v2 #helperSettingsPanel { order: 60; }
+
+    /* Lists use the width too */
+    body.venue-v2 .vb-space-list { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
+    body.venue-v2 .vb-space { border: none; background: var(--bg-inset); border-radius: 16px; }
+    body.venue-v2 #kbList { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    body.venue-v2 #kbList .kb-card { margin-bottom: 0; border: none; background: var(--bg-inset); border-radius: 16px; }
+    /* Spaces: when a venue map is shown it takes the wide left side and the list sits beside it */
+    @media (min-width: 1101px) {
+      body.venue-v2 #panel-spaces.has-map > #venueMapCard { grid-column: 1 / 3; }
+      body.venue-v2 #panel-spaces.has-map > #venueMapCard + .panel { grid-column: 3; }
+      body.venue-v2 #panel-spaces.has-map .vb-space-list { grid-template-columns: 1fr; }
+    }
+    /* The map card is a slim row until it is opened */
+    body.venue-v2 .vb-panel > #venueMapCard:not(.open) { padding: 10px 16px; }
+    .vt-map-toggle { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: none; padding: 0; margin: 0;
+      font: inherit; color: var(--text-primary); text-align: left; cursor: pointer; border-radius: 12px; }
+    .vt-map-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; }
+    .vt-map-toggle .vt-badge { background: #E3ECF7; color: #1E4E8C; }
+    .vt-map-title { font-size: 16px; font-weight: 700; flex: 1 1 auto; min-width: 0; }
+    .vt-map-sub { font-size: 13px; font-weight: 400; color: var(--text-muted); margin-left: 12px; }
+    .vt-map-action { font-size: 12px; font-weight: 600; color: var(--teal); white-space: nowrap; }
+    #venueMapCard.open .vt-map-toggle { margin-bottom: 16px; }
+    #venueMapBody:not([hidden]) { animation: vt-rise .28s ease both; }
+    @media (max-width: 700px) { .vt-map-sub { display: block; margin: 2px 0 0; } }
+    @media (prefers-reduced-motion: reduce) { #venueMapBody:not([hidden]) { animation: none; } }
+    .vt-map-empty { height: 320px; border-radius: 16px; background: #F6F8FA; border: 1.5px dashed #c9d3db; display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted); font-size: 14px; text-align: center; padding: 20px; }
+
+    @media (max-width: 1100px) { body.venue-v2 .vb-panel.active { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 700px) {
+      body.venue-v2 .vb-panel.active { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      body.venue-v2 .vb-panel > .panel { padding: 18px; }
+      .vt-name { font-size: 22px; }
+      body.venue-v2 .vb-space-list, body.venue-v2 #kbList { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body.venue-v2 .vb-panel.active > *, body.venue-v2 .vt-open > .vt-body { animation: none; }
+      body.venue-v2 .vt-tile { transition: none; }
+    }
   </style>
 </head>
-<body>
+<body class="venue-v2">
 
 <!-- SIGN-IN (magic link; Google dashboard sessions are honored automatically) -->
 <div id="signin-screen">
@@ -147,6 +259,12 @@
         <div id="msg" class="vf-msg"></div>
 
         <!-- VENUE_SETUP_WIZARD_V1: the old setup checklist card moved into the Setup tab. -->
+
+        <!-- VENUE_TILES_V1: one header for every tab -->
+        <div class="vt-head">
+          <div><span class="vt-name" id="vt-name">Venue</span><span class="vt-live" id="vt-live" style="display:none;"></span></div>
+          <div class="vt-saved" id="vt-saved" aria-live="polite"></div>
+        </div>
 
         <div class="vb-tabs">
           <button class="vb-tab" data-tab="setup" id="tab-setup" style="display:none;" onclick="switchTab('setup')">Setup</button>
@@ -251,11 +369,11 @@
             </div>
             <div class="vf-grid2">
               <div class="vf-field">
-                <label for="min_low">F&amp;B minimum — typical low ($)</label>
+                <label for="min_low">F&amp;B minimum, typical low ($)</label>
                 <input type="number" id="min_low" min="0" step="50" />
               </div>
               <div class="vf-field">
-                <label for="min_high">F&amp;B minimum — typical high ($)</label>
+                <label for="min_high">F&amp;B minimum, typical high ($)</label>
                 <input type="number" id="min_high" min="0" step="50" />
               </div>
             </div>
@@ -366,6 +484,18 @@
 
         <!-- ================= TAB: SPACES ================= -->
         <div class="vb-panel" id="panel-spaces">
+          <!-- VENUE_MAP_SLOT_V1: the venue map. A slim row that opens. Closed unless the venue has a map
+               (data-has-map="1") or the viewer opened it; ?map=preview opens it too. -->
+          <div class="panel" id="venueMapCard">
+            <button type="button" class="vt-map-toggle" id="venueMapToggle" aria-expanded="false" aria-controls="venueMapBody">
+              <span class="vt-badge" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></span>
+              <span class="vt-map-title">Venue map<span class="vt-map-sub" id="venueMapSub">Optional. No map added yet.</span></span>
+              <span class="vt-map-action" id="venueMapAction">Show ›</span>
+            </button>
+            <div id="venueMapBody" hidden>
+              <div class="vt-map-empty">No floor plan added yet. Your venue map will show here once it is added.</div>
+            </div>
+          </div>
           <div class="panel">
             <h3>Your spaces <span class="vb-h-hint">what the AI can offer and recommend to guests</span></h3>
             <div class="vb-space-list" id="spaceList"></div>
@@ -402,12 +532,12 @@
             </div>
             <div class="vf-grid2">
               <div class="vf-field">
-                <label for="sp_fb_min_weekday">F&amp;B minimum — Sun-Thu ($)</label>
+                <label for="sp_fb_min_weekday">F&amp;B minimum, Sun-Thu ($)</label>
                 <input type="number" id="sp_fb_min_weekday" min="0" step="50" />
                 <span class="hint">0 = no published minimum; the AI hands pricing for this space to your events manager.</span>
               </div>
               <div class="vf-field">
-                <label for="sp_fb_min_weekend">F&amp;B minimum — Fri-Sat ($)</label>
+                <label for="sp_fb_min_weekend">F&amp;B minimum, Fri-Sat ($)</label>
                 <input type="number" id="sp_fb_min_weekend" min="0" step="50" />
               </div>
             </div>
@@ -1980,6 +2110,195 @@
     if (!authFields()) { showSignin(); return; }
     loadProfile();
   })();
+</script>
+<script>
+/* ═══ VENUE_TILES_V1 (2026-11-30): the tile layer for this page. It only rearranges what is already here:
+   every field, id and Save button is the same element as before, moved inside its card's body. A card that
+   is a list or an editor (your spaces, what your AI knows, the editors, History, Setup) stays open. ═══ */
+(function () {
+  var ICONS = [
+    '<path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6"/>',
+    '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 4v16"/>',
+    '<path d="M8 3v7a4 4 0 0 0 8 0V3"/><path d="M12 14v7M8 21h8"/>',
+    '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 11h18M7 15h4"/>',
+    '<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+    '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.500-7-4.500-7-9V6z"/><path d="M9 12l2 2 4-4"/>'
+  ];
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function stays(p) {
+    return p.classList.contains('vb-editor-card') || !!p.closest('#panel-setup') || p.id === 'venueMapCard' ||
+      !!p.querySelector('#spaceList, #kbList, #hwsSaveBtn, #gapSuggestList') ||
+      (p.firstElementChild && p.firstElementChild.tagName === 'DETAILS');
+  }
+  // Hidden by the page itself (an inline display:none somewhere between the field and its card)?
+  function hiddenIn(el, root) {
+    for (var n = el; n && n !== root; n = n.parentElement) if (n.style && n.style.display === 'none') return true;
+    return false;
+  }
+  function clip(s, n) { s = String(s).replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).trim() + '…' : s; }
+  function labelOf(field) {
+    var l = field.querySelector('label');
+    if (!l) return '';
+    var c = l.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll('.hint, input'), function (x) { x.remove(); });
+    return c.textContent.replace(/\s+/g, ' ').trim();
+  }
+  // What a card holds, in plain words, read from its own fields.
+  function summarize(body) {
+    var parts = [], filled = 0, total = 0;
+    Array.prototype.forEach.call(body.querySelectorAll('.vf-field'), function (f) {
+      if (hiddenIn(f, body)) return;
+      var raw = labelOf(f), money = /\(\$/.test(raw);
+      var label = clip(raw.replace(/\s*\([^)]*\)\s*/g, ' '), 30);
+      var ctl = f.querySelector('input[type=text], input[type=number], input[type=email], input[type=url], textarea');
+      if (ctl) {
+        total++;
+        var v = String(ctl.value || '').trim();
+        if (v) {
+          filled++;
+          if (money && !isNaN(Number(v))) v = '$' + Number(v).toLocaleString('en-US');
+          parts.push(ctl.tagName === 'TEXTAREA' && v.length > 46 ? esc(clip(v, 70)) : esc(label) + ' <strong>' + esc(clip(v, 40)) + '</strong>');
+        }
+      }
+      Array.prototype.forEach.call(f.querySelectorAll('input[type=checkbox]:checked'), function (cb) {
+        var cl = cb.closest('label'); if (cl) parts.push('<strong>' + esc(clip(cl.textContent, 34)) + '</strong>');
+      });
+    });
+    var radios = body.querySelectorAll('input[type=radio]:checked');
+    Array.prototype.forEach.call(radios, function (r) {
+      var rl = r.closest('label'); if (rl && !hiddenIn(r, body)) parts.unshift('<strong>' + esc(clip(rl.textContent, 60)) + '</strong>');
+    });
+    var loose = Array.prototype.filter.call(body.querySelectorAll('input[type=checkbox]'), function (cb) { return !cb.closest('.vf-field label.vf-check') && !hiddenIn(cb, body); });
+    var looseOn = loose.filter(function (cb) { return cb.checked; }).length;
+    var rows = body.querySelector('#menuRows');
+    var fixed = body.querySelectorAll('.vf-fixed li').length;
+    var chip = '', todo = false;
+    if (rows) { var n = rows.children.length; parts = [n ? '<strong>' + n + '</strong> menu link' + (n === 1 ? '' : 's') + ' shared with guests' : 'No menu links yet']; todo = !n; }
+    else if (!total && loose.length > 1 && !radios.length) { parts.unshift('<strong>' + looseOn + ' of ' + loose.length + '</strong> switched on'); }
+    else if (!total && !parts.length && fixed) { parts = ['<strong>' + fixed + '</strong> rules that stay fixed. Contact EventFlow to change one.']; }
+    if (total) { chip = filled + ' of ' + total + ' filled in'; todo = filled === 0; }
+    if (!parts.length) { parts = [total ? 'Nothing filled in yet.' : 'Open to see the details.']; }
+    return { html: parts.slice(0, 3).join(' <span style="opacity:.45">·</span> '), chip: chip, todo: todo };
+  }
+
+  var tiles = [];
+  Array.prototype.forEach.call(document.querySelectorAll('.vb-panel'), function (tab) {
+    var n = 0;
+    Array.prototype.forEach.call(tab.children, function (child, i) { child.style.setProperty('--vt-i', i); });
+    Array.prototype.forEach.call(tab.querySelectorAll(':scope > .panel'), function (p) {
+      if (stays(p)) return;
+      var h3 = p.querySelector(':scope > h3');
+      if (!h3) return;
+      var body = document.createElement('div'); body.className = 'vt-body';
+      while (h3.nextSibling) body.appendChild(h3.nextSibling);
+      var badge = document.createElement('span'); badge.className = 'vt-badge'; badge.setAttribute('aria-hidden', 'true');
+      badge.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONS[tiles.length % ICONS.length] + '</svg>';
+      h3.insertBefore(badge, h3.firstChild);
+      var close = document.createElement('button'); close.type = 'button'; close.className = 'vt-close'; close.textContent = 'Done';
+      h3.appendChild(close);
+      var sum = document.createElement('div'); sum.className = 'vt-sum';
+      var meta = document.createElement('div'); meta.className = 'vt-meta';
+      meta.innerHTML = '<span class="vt-chip" style="display:none;"></span><span class="vt-editlink">Edit ›</span>';
+      p.appendChild(sum); p.appendChild(meta); p.appendChild(body);
+      p.classList.add('vt-tile', 'vt-c' + (n++ % 4 + 1));
+      p.tabIndex = 0;
+      p.style.viewTransitionName = 'vt-tile-' + tiles.length;
+      var t = { el: p, tab: tab, body: body, sum: sum, chip: meta.firstChild, last: '' };
+      tiles.push(t);
+      p.addEventListener('click', function (e) { if (!p.classList.contains('vt-open') && !body.contains(e.target)) setOpen(t, true); });
+      p.addEventListener('keydown', function (e) {
+        if (e.target === p && !p.classList.contains('vt-open') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setOpen(t, true); }
+      });
+      close.addEventListener('click', function (e) { e.stopPropagation(); setOpen(t, false); });
+      var dirty = function () { p.classList.add('vt-dirty'); };
+      body.addEventListener('input', dirty); body.addEventListener('change', dirty);
+    });
+  });
+
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function setOpen(t, open) {
+    var change = function () {
+      tiles.forEach(function (o) { if (o !== t && o.tab === t.tab) o.el.classList.remove('vt-open'); });
+      t.el.classList.toggle('vt-open', open);
+      refresh();
+    };
+    if (document.startViewTransition && !calm) document.startViewTransition(change); else change();
+    if (open) setTimeout(function () {
+      t.el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' });
+      var first = t.body.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), textarea, select');
+      if (first && !hiddenIn(first, t.body)) { try { first.focus({ preventScroll: true }); } catch (e) {} }
+    }, calm ? 0 : 320);
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    tiles.forEach(function (t) { if (t.el.classList.contains('vt-open') && t.tab.classList.contains('active')) setOpen(t, false); });
+  });
+
+  // Summaries are re-read from the fields (the page fills them in after it loads, without any event to listen for).
+  function refresh() {
+    tiles.forEach(function (t) {
+      if (!t.tab.classList.contains('active')) return;
+      var s = summarize(t.body), d = t.el.classList.contains('vt-dirty');
+      var key = s.html + '|' + s.chip + '|' + s.todo + '|' + d;
+      if (key === t.last) return;
+      t.last = key;
+      t.sum.innerHTML = s.html;
+      var chipText = d ? 'Edited, not saved yet' : (s.todo ? 'To do' : s.chip);
+      t.chip.textContent = chipText;
+      t.chip.className = 'vt-chip' + (d ? ' dirty' : s.todo ? ' todo' : '');
+      t.chip.style.display = chipText ? '' : 'none';
+      // a card with nothing to change (the fixed policies) says View, not Edit
+      t.el.querySelector('.vt-editlink').textContent = (t.body.querySelector('input, textarea, select, button') ? 'Edit' : 'View') + ' ›';
+    });
+    var nameEl = document.getElementById('venue-name'), out = document.getElementById('vt-name');
+    if (nameEl && out && nameEl.textContent && out.textContent !== nameEl.textContent) out.textContent = nameEl.textContent;
+    var live = document.getElementById('vt-live');
+    if (live && typeof SW_SETUP !== 'undefined' && SW_SETUP && SW_SETUP.status) {
+      var on = SW_SETUP.status === 'active';
+      live.textContent = on ? 'Live' : 'Not live yet';
+      live.className = 'vt-live' + (on ? '' : ' off');
+      live.style.display = '';
+    }
+  }
+  refresh();
+  setInterval(refresh, 1200);
+
+  // A successful save (the page's own green message) clears the "edited" marks and stamps the time.
+  var msg = document.getElementById('msg');
+  if (msg && window.MutationObserver) {
+    new MutationObserver(function () {
+      if (!/\bok\b/.test(msg.className)) return;
+      tiles.forEach(function (t) { if (t.tab.classList.contains('active')) t.el.classList.remove('vt-dirty'); });
+      var s = document.getElementById('vt-saved');
+      if (s) s.textContent = 'Saved at ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+      refresh();
+    }).observe(msg, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  // VENUE_MAP_SLOT_V1: the venue map on the Spaces tab is a slim row that opens. It starts closed unless the venue
+  // has a map (data-has-map="1" on the card) or this viewer opened it before; ?map=preview opens it too.
+  var mapCard = document.getElementById('venueMapCard'), mapTog = document.getElementById('venueMapToggle');
+  if (mapCard && mapTog) {
+    var mapBody = document.getElementById('venueMapBody'), mapAct = document.getElementById('venueMapAction');
+    var mapTab = document.getElementById('panel-spaces'), MAP_KEY = 'ef_venue_map_open';
+    var setMap = function (open) {
+      mapCard.classList.toggle('open', open);
+      mapTab.classList.toggle('has-map', open);
+      mapBody.hidden = !open;
+      mapTog.setAttribute('aria-expanded', open ? 'true' : 'false');
+      mapAct.textContent = open ? 'Hide' : 'Show ›';
+    };
+    var mapStored = null;
+    try { mapStored = localStorage.getItem(MAP_KEY); } catch (e) {}
+    setMap(new URLSearchParams(location.search).get('map') === 'preview' ? true
+      : mapStored != null ? mapStored === '1' : mapCard.getAttribute('data-has-map') === '1');
+    mapTog.addEventListener('click', function () {
+      var open = !mapCard.classList.contains('open');
+      if (document.startViewTransition && !calm) document.startViewTransition(function () { setMap(open); }); else setMap(open);
+      try { localStorage.setItem(MAP_KEY, open ? '1' : '0'); } catch (e) {}
+    });
+  }
+})();
 </script>
 </body>
 </html>
