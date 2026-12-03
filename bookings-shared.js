@@ -29,7 +29,7 @@ const BEO_CATEGORIES = [
 let sb = null;
 async function getSupabase() {
   if (sb) return sb;
-  const mod = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  const mod = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm');
   sb = mod.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
