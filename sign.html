@@ -33,6 +33,11 @@
     <h2 style="font-family:var(--serif);margin:8px 0 4px">You're booked</h2>
     <p style="color:var(--text-secondary)" id="booked-detail"></p>
     <button class="btn no-print" onclick="window.print()" style="margin-top:12px">Print / Save a copy</button>
+    <div id="cal-links" class="no-print" style="display:none;margin-top:16px">
+      <p style="color:var(--text-secondary);font-size:14px;margin:0 0 8px">Add the date to your calendar:</p>
+      <button class="btn" id="cal-file" onclick="saveCalendarFile()">Apple or Outlook</button>
+      <a class="btn" id="cal-google" target="_blank" rel="noopener noreferrer">Google Calendar</a>
+    </div>
   </div>
 
   <div id="paid-review" class="sign-box" style="display:none">
@@ -169,6 +174,7 @@ function render() {
     show('paid-review');
   } else if (c.paid_at) {
     el('booked-detail').textContent ='Your agreement is signed and your ' + fmtMoney(c.deposit_cents / 100) + ' deposit is paid. We emailed you a copy, and this page stays available as your copy.';
+    showCalendarLinks();
     show('booked');
   } else if (c.status === 'signed') {
     el('pay-detail').textContent = 'Your date is confirmed once the ' + fmtMoney(c.deposit_cents / 100) + ' deposit is paid. This link ends ' + endDate(c.expires_at) + '.';
@@ -183,6 +189,54 @@ function render() {
     }
     show('sign-form-host');
   }
+}
+
+/* CALENDAR_LINK_V1 (2026-12-03): only under "You're booked". This page gets the event date but no times, so it is an
+   all-day entry that points to the agreement for times. Only the venue name, its address and the date go in: never the
+   guest's name or this page's link. A missing or odd date hides the buttons. */
+function calendarEntry() {
+  const e = (bundle && bundle.event) || {}, v = (bundle && bundle.venue) || {};
+  const m = String(e.date || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return null;
+  const day = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  if (day.toISOString().slice(0, 10) !== m[0]) return null;
+  const next = new Date(day.getTime() + 864e5).toISOString().slice(0, 10).replace(/-/g, '');
+  const one = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  return { start: m[1] + m[2] + m[3], end: next, title: 'Event at ' + (one(v.name) || 'the venue'), place: one(v.address), note: 'See your agreement for the event times.' };
+}
+function showCalendarLinks() {
+  const c = calendarEntry();
+  show('cal-links', !!c);
+  if (!c) return;
+  el('cal-google').href = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: c.title, dates: c.start + '/' + c.end, location: c.place, details: c.note });
+}
+function calendarFile(c) {
+  const safe = (s) => s.replace(/[\\;,]/g, '\\$&');
+  /* a calendar file line may be at most 75 bytes: longer ones continue on a line that starts with a space */
+  const fold = (line) => {
+    let out = '', n = 0;
+    for (const ch of line) {
+      const size = new TextEncoder().encode(ch).length;
+      if (n + size > 74) { out += '\r\n '; n = 1; }
+      out += ch; n += size;
+    }
+    return out;
+  };
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EventFlow//Booking//EN', 'BEGIN:VEVENT',
+    'UID:booking-' + bundle.contract.id + '@eventflowsales.com',
+    'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d{3}/g, ''),
+    'DTSTART;VALUE=DATE:' + c.start, 'DTEND;VALUE=DATE:' + c.end,
+    'SUMMARY:' + safe(c.title), 'LOCATION:' + safe(c.place), 'DESCRIPTION:' + safe(c.note),
+    'TRANSP:OPAQUE', 'END:VEVENT', 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
+}
+function saveCalendarFile() {
+  const c = calendarEntry();
+  if (!c) return;
+  const url = URL.createObjectURL(new Blob([calendarFile(c)], { type: 'text/calendar;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = 'event.ics';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
 function endDate(t) { return new Date(t).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); }
