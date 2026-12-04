@@ -253,8 +253,18 @@
     <h3 id="td-title">Turn down this booking?</h3>
     <div class="td-body" id="td-body"></div>
     <div class="form-field" id="td-reason-field">
-      <label for="td-reason">Reason (required, one line)</label>
-      <input type="text" id="td-reason" maxlength="300" autocomplete="off" placeholder="e.g. That date went to a buyout" />
+      <label for="td-choice">Why was this booking lost? (required)</label>
+      <select id="td-choice" onchange="tdChoiceChanged()">
+        <option value="">Choose a reason</option>
+        <option>Date not available</option>
+        <option>Price or minimum spend</option>
+        <option>Room size</option>
+        <option>Guest chose another place</option>
+        <option>Guest stopped replying</option>
+        <option>Other</option>
+      </select>
+      <label for="td-reason" id="td-reason-label" style="margin-top:12px">Note (optional)</label>
+      <input type="text" id="td-reason" maxlength="250" autocomplete="off" placeholder="e.g. That date went to a buyout" />
     </div>
     <div class="td-actions">
       <button class="btn ghost" onclick="closeTurnDown()">Keep it as it is</button>
@@ -1173,6 +1183,8 @@ async function openTurnDown() {
   btn.disabled = true;
   field.style.display = 'none';
   body.innerHTML = '<p>Checking what this would stop…</p>';
+  document.getElementById('td-choice').value = '';
+  tdChoiceChanged();
   document.getElementById('td-modal').style.display = 'flex';
   let info;
   try { info = await loadTurnDownInfo(); }
@@ -1203,7 +1215,7 @@ async function openTurnDown() {
   body.innerHTML = lines.map((l) => `<p>${l}</p>`).join('');
   field.style.display = '';
   btn.disabled = false;
-  reason.focus();
+  document.getElementById('td-choice').focus();
 }
 function closeTurnDown() { document.getElementById('td-modal').style.display = 'none'; }
 document.addEventListener('keydown', (e) => {
@@ -1212,11 +1224,19 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target && e.target.id === 'td-reason') { e.preventDefault(); confirmTurnDown(); }
 });
 
+/* TURN_DOWN_REASONS_V1 (2026-12-03): one reason from the list, plus a note. Saved as "<reason>" or "<reason>: <note>" in the
+   same one-line field as before, so the database does not change and a report can count by the words before the colon.
+   Rows saved before this are free text. Keep the list wording fixed once real rows use it. */
+function tdChoiceChanged() {
+  document.getElementById('td-reason-label').textContent = document.getElementById('td-choice').value === 'Other' ? 'Note (required for Other)' : 'Note (optional)';
+}
 async function confirmTurnDown() {
   const btn = document.getElementById('td-confirm'), input = document.getElementById('td-reason');
   if (btn.disabled) return;
-  const reason = input.value.replace(/\s+/g, ' ').trim();
-  if (!reason) { toast('Please give a one-line reason.', 'error'); input.focus(); return; }
+  const pick = document.getElementById('td-choice'), note = input.value.replace(/\s+/g, ' ').trim();
+  if (!pick.value) { toast('Please choose a reason.', 'error'); pick.focus(); return; }
+  if (pick.value === 'Other' && !note) { toast('Please add a short note for Other.', 'error'); input.focus(); return; }
+  const reason = pick.value + (note ? ': ' + note : '');
   btn.disabled = true;
   try {
     const sb = await getSupabase();
