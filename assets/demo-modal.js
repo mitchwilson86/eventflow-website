@@ -38,16 +38,9 @@
     '.ef-demo-success{text-align:center;padding:18px 4px;}',
     '.ef-demo-success h3{color:#ff9b3d;margin-bottom:10px;font-size:1.25rem;}',
     '.ef-demo-success p{color:#c5d8e2;font-size:.95rem;}',
-    // DEMO_TEXT_CONSENT_V1: the optional "Text me" box (Twilio rules: unticked, optional, beside the phone field).
-    '.ef-demo-modal label.ef-demo-consent{display:flex;gap:10px;align-items:flex-start;text-transform:none;letter-spacing:0;font-weight:400;font-size:.85rem;line-height:1.45;color:#c5d8e2;margin:10px 0 4px;cursor:pointer;}',
-    '.ef-demo-modal .ef-demo-consent input{width:20px;height:20px;flex:none;margin:2px 0 0;padding:0;accent-color:#ff7d00;}',
-    '.ef-demo-modal .ef-demo-consent b{color:#ffecd1;}',
-    '.ef-demo-modal .ef-demo-consent a{color:#ff9b3d;text-decoration:underline;}',
     '.ef-demo-modal.ef-demo-inline{max-width:640px;max-height:none;overflow:visible;margin:0 auto;box-shadow:none;}'
   ].join('');
 
-  // DEMO_TEXT_CONSENT_V1: the exact words beside the box, also sent with the request as the consent record.
-  var CONSENT_WORDING = 'Text me about my demo request. I agree to receive text messages from EventFlow Sales LLC about my demo request at the mobile number above. Up to 10 messages per request. Message and data rates may apply. Reply HELP for help or STOP to opt out at any time. Consent is not required to request a demo. See our Privacy Policy and Terms.';
 
   var FORM_HTML =
     '<div class="ef-demo-wrap">' +
@@ -76,12 +69,6 @@
                 '<option>Other</option>' +
               '</select></div>' +
           '</div>' +
-          '<label for="efd-phone">Mobile phone (optional)</label>' +
-          '<input id="efd-phone" name="phone" type="tel" inputmode="tel" maxlength="25" autocomplete="tel">' +
-          '<label class="ef-demo-consent" for="efd-text-consent">' +
-            '<input id="efd-text-consent" name="text_consent" type="checkbox">' +
-            '<span><b>Text me about my demo request.</b> I agree to receive text messages from EventFlow Sales LLC about my demo request at the mobile number above. Up to 10 messages per request. Message and data rates may apply. Reply HELP for help or STOP to opt out at any time. Consent is not required to request a demo. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms" target="_blank" rel="noopener">Terms</a>.</span>' +
-          '</label>' +
           '<label for="efd-notes">Anything we should know? (optional)</label>' +
           '<textarea id="efd-notes" name="notes" maxlength="2000" placeholder="Tell us about your private-events volume, current tools, etc."></textarea>' +
           // DEMO_FORM_LIMITS_V1: a box people never see. Form robots fill it in, and EventFlow then ignores the request.
@@ -237,21 +224,13 @@
     var showError = function (msg) { ctx.errorBox.textContent = msg; ctx.errorBox.classList.add('show'); };
     ctx.errorBox.classList.remove('show');
 
-    // DEMO_TEXT_CONSENT_V1: phone and the "Text me" box. The box is optional; ticked means a valid mobile number
-    // is needed. The exact words beside it go with the request as the consent record.
-    var phone = form.phone ? form.phone.value.trim() : '';
-    var consent = !!(form.text_consent && form.text_consent.checked);
-    var digits = phone.replace(/\D/g, '');
-
+    // DEMO_NO_TEXTS_V1 (2026-12-09): no phone field and no "Text me" box; EventFlow does not text demo requesters.
     var data = {
       name: form.name.value.trim(),
       email: form.email.value.trim(),
       company: form.company.value.trim(),
       venue_type: form.venue_type.value,
       notes: form.notes.value.trim(),
-      phone: phone,
-      text_consent: consent,
-      text_consent_wording: consent ? CONSENT_WORDING : '',
       website: form.ef_confirm ? form.ef_confirm.value : '',
       source_page: location.pathname + location.search,
       landing_page: String((visit && visit.landing) || ''),
@@ -260,8 +239,6 @@
 
     if (!data.name) { showError('Please enter your name.'); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) { showError('Please enter a valid email.'); return; }
-    if (consent && !phone) { showError('Please enter your mobile number to get texts, or untick the box.'); return; }
-    if (phone && (digits.length < 10 || digits.length > 15 || /[^0-9+().\-\s]/.test(phone))) { showError('Please check your mobile number.'); return; }
 
     var btn = form.querySelector('button[type="submit"]');
     btn.disabled = true;
