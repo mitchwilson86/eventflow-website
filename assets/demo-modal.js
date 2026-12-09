@@ -37,8 +37,17 @@
     '.ef-demo-error.show{display:block;}',
     '.ef-demo-success{text-align:center;padding:18px 4px;}',
     '.ef-demo-success h3{color:#ff9b3d;margin-bottom:10px;font-size:1.25rem;}',
-    '.ef-demo-success p{color:#c5d8e2;font-size:.95rem;}'
+    '.ef-demo-success p{color:#c5d8e2;font-size:.95rem;}',
+    // DEMO_TEXT_CONSENT_V1: the optional "Text me" box (Twilio rules: unticked, optional, beside the phone field).
+    '.ef-demo-modal label.ef-demo-consent{display:flex;gap:10px;align-items:flex-start;text-transform:none;letter-spacing:0;font-weight:400;font-size:.85rem;line-height:1.45;color:#c5d8e2;margin:10px 0 4px;cursor:pointer;}',
+    '.ef-demo-modal .ef-demo-consent input{width:20px;height:20px;flex:none;margin:2px 0 0;padding:0;accent-color:#ff7d00;}',
+    '.ef-demo-modal .ef-demo-consent b{color:#ffecd1;}',
+    '.ef-demo-modal .ef-demo-consent a{color:#ff9b3d;text-decoration:underline;}',
+    '.ef-demo-modal.ef-demo-inline{max-width:640px;max-height:none;overflow:visible;margin:0 auto;box-shadow:none;}'
   ].join('');
+
+  // DEMO_TEXT_CONSENT_V1: the exact words beside the box, also sent with the request as the consent record.
+  var CONSENT_WORDING = 'Text me about my demo request. I agree to receive text messages from EventFlow Sales LLC about my demo request at the mobile number above. Up to 10 messages per request. Message and data rates may apply. Reply HELP for help or STOP to opt out at any time. Consent is not required to request a demo. See our Privacy Policy and Terms.';
 
   var FORM_HTML =
     '<div class="ef-demo-wrap">' +
@@ -67,6 +76,12 @@
                 '<option>Other</option>' +
               '</select></div>' +
           '</div>' +
+          '<label for="efd-phone">Mobile phone (optional)</label>' +
+          '<input id="efd-phone" name="phone" type="tel" inputmode="tel" maxlength="25" autocomplete="tel">' +
+          '<label class="ef-demo-consent" for="efd-text-consent">' +
+            '<input id="efd-text-consent" name="text_consent" type="checkbox">' +
+            '<span><b>Text me about my demo request.</b> I agree to receive text messages from EventFlow Sales LLC about my demo request at the mobile number above. Up to 10 messages per request. Message and data rates may apply. Reply HELP for help or STOP to opt out at any time. Consent is not required to request a demo. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms" target="_blank" rel="noopener">Terms</a>.</span>' +
+          '</label>' +
           '<label for="efd-notes">Anything we should know? (optional)</label>' +
           '<textarea id="efd-notes" name="notes" maxlength="2000" placeholder="Tell us about your private-events volume, current tools, etc."></textarea>' +
           // DEMO_FORM_LIMITS_V1: a box people never see. Form robots fill it in, and EventFlow then ignores the request.
@@ -87,7 +102,38 @@
       '</div>' +
     '</div>';
 
-  var backdrop, modal, form, errorBox, bodyEl, successEl;
+  // One form can be on the page twice: the pop-up, and (on /demo-request) an inline copy. Each keeps its own parts.
+  var backdrop, modal, form, errorBox, bodyEl, successEl, modalCtx, inlineCtx;
+
+  function partsOf(root) {
+    return {
+      root: root,
+      form: root.querySelector('form'),
+      errorBox: root.querySelector('.ef-demo-error'),
+      bodyEl: root.querySelector('.ef-demo-body'),
+      successEl: root.querySelector('.ef-demo-success')
+    };
+  }
+
+  // DEMO_TEXT_CONSENT_V1: inline mode. A page with <div id="efd-inline"></div> shows the form right there, with no
+  // pop-up, no Cancel and no close button (this is the public opt-in page Twilio reviewers open).
+  function mountInline() {
+    var host = document.getElementById('efd-inline');
+    if (!host || inlineCtx) return;
+    injectStyles();
+    var box = document.createElement('div');
+    box.className = 'ef-demo-modal ef-demo-inline';
+    box.innerHTML = FORM_HTML;
+    ['.ef-demo-close', '[data-demo-cancel]', '[data-demo-close-success]'].forEach(function (sel) {
+      var el = box.querySelector(sel);
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+    });
+    var h = box.querySelector('.ef-demo-body h2');
+    if (h && h.parentNode) h.parentNode.removeChild(h);
+    host.appendChild(box);
+    inlineCtx = partsOf(box);
+    inlineCtx.form.addEventListener('submit', function (e) { onSubmit(e, inlineCtx); });
+  }
 
   function injectStyles() {
     if (document.getElementById('ef-demo-styles')) return;
@@ -112,10 +158,11 @@
     backdrop.appendChild(modal);
     document.body.appendChild(backdrop);
 
-    form = modal.querySelector('form');
-    errorBox = modal.querySelector('.ef-demo-error');
-    bodyEl = modal.querySelector('.ef-demo-body');
-    successEl = modal.querySelector('.ef-demo-success');
+    modalCtx = partsOf(modal);
+    form = modalCtx.form;
+    errorBox = modalCtx.errorBox;
+    bodyEl = modalCtx.bodyEl;
+    successEl = modalCtx.successEl;
 
     modal.querySelector('.ef-demo-close').addEventListener('click', close);
     modal.querySelector('[data-demo-cancel]').addEventListener('click', close);
@@ -125,7 +172,7 @@
       if (e.key === 'Escape' && backdrop.classList.contains('open')) close();
     });
 
-    form.addEventListener('submit', onSubmit);
+    form.addEventListener('submit', function (e) { onSubmit(e, modalCtx); });
   }
 
   // DEMO_TRACKING_V1: tell Google Analytics when the demo form opens and when a request is sent, so visits from
@@ -161,9 +208,9 @@
     if (backdrop) backdrop.classList.remove('open');
   }
 
-  function showError(msg) {
-    errorBox.textContent = msg;
-    errorBox.classList.add('show');
+  function showError(ctx, msg) {
+    ctx.errorBox.textContent = msg;
+    ctx.errorBox.classList.add('show');
   }
 
   // SOCIAL_PAGE_V1: remember the first EventFlow page of this visit and the site the visitor came from (its host
@@ -184,9 +231,17 @@
     visit = { landing: location.pathname, referrer: '' };
   }
 
-  function onSubmit(e) {
+  function onSubmit(e, ctx) {
     e.preventDefault();
-    errorBox.classList.remove('show');
+    var form = ctx.form, bodyEl = ctx.bodyEl, successEl = ctx.successEl;
+    var showError = function (msg) { ctx.errorBox.textContent = msg; ctx.errorBox.classList.add('show'); };
+    ctx.errorBox.classList.remove('show');
+
+    // DEMO_TEXT_CONSENT_V1: phone and the "Text me" box. The box is optional; ticked means a valid mobile number
+    // is needed. The exact words beside it go with the request as the consent record.
+    var phone = form.phone ? form.phone.value.trim() : '';
+    var consent = !!(form.text_consent && form.text_consent.checked);
+    var digits = phone.replace(/\D/g, '');
 
     var data = {
       name: form.name.value.trim(),
@@ -194,6 +249,9 @@
       company: form.company.value.trim(),
       venue_type: form.venue_type.value,
       notes: form.notes.value.trim(),
+      phone: phone,
+      text_consent: consent,
+      text_consent_wording: consent ? CONSENT_WORDING : '',
       website: form.ef_confirm ? form.ef_confirm.value : '',
       source_page: location.pathname + location.search,
       landing_page: String((visit && visit.landing) || ''),
@@ -202,6 +260,8 @@
 
     if (!data.name) { showError('Please enter your name.'); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) { showError('Please enter a valid email.'); return; }
+    if (consent && !phone) { showError('Please enter your mobile number to get texts, or untick the box.'); return; }
+    if (phone && (digits.length < 10 || digits.length > 15 || /[^0-9+().\-\s]/.test(phone))) { showError('Please check your mobile number.'); return; }
 
     var btn = form.querySelector('button[type="submit"]');
     btn.disabled = true;
@@ -234,12 +294,22 @@
   }
 
   // Delegate clicks on any element (or its descendants) with data-demo-trigger.
+  // On a page with the inline form, a "Book a demo" button scrolls to it instead of opening a second copy.
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-demo-trigger]');
     if (!t) return;
     e.preventDefault();
+    if (inlineCtx) {
+      inlineCtx.root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      var nf = inlineCtx.root.querySelector('#efd-name');
+      if (nf) setTimeout(function () { nf.focus({ preventScroll: true }); }, 300);
+      return;
+    }
     open(t);
   });
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountInline);
+  else mountInline();
 
   // Expose a tiny global for ad-hoc buttons too.
   window.EventFlowDemo = { open: open, close: close };

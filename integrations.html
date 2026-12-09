@@ -8,12 +8,12 @@
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" href="/favicon.png" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <meta name="description" content="See how EventFlow works with Outlook (Microsoft 365), Tripleseat and Slack to automate your event sales.">
+    <meta name="description" content="Nothing new to log into. EventFlow works inside your events inbox and your Tripleseat: it replies from your own Outlook mailbox and writes its work onto your leads.">
 
     <!-- Open Graph -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Integrations | EventFlow">
-    <meta property="og:description" content="See how EventFlow works with Outlook (Microsoft 365), Tripleseat and Slack to automate your event sales.">
+    <meta property="og:title" content="Integrations: nothing new to log into | EventFlow">
+    <meta property="og:description" content="Nothing new to log into. EventFlow works inside your events inbox and your Tripleseat: it replies from your own Outlook mailbox and writes its work onto your leads.">
     <meta property="og:url" content="https://eventflowsales.com/integrations">
     <meta property="og:image" content="https://eventflowsales.com/assets/site/share.png">
     <meta property="og:image:width" content="1200">
@@ -24,8 +24,8 @@
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://eventflowsales.com/assets/site/share.png">
-    <meta name="twitter:title" content="Integrations | EventFlow">
-    <meta name="twitter:description" content="See how EventFlow works with Outlook (Microsoft 365), Tripleseat and Slack to automate your event sales.">
+    <meta name="twitter:title" content="Integrations: nothing new to log into | EventFlow">
+    <meta name="twitter:description" content="Nothing new to log into. EventFlow works inside your events inbox and your Tripleseat: it replies from your own Outlook mailbox and writes its work onto your leads.">
 
     <link rel="canonical" href="https://eventflowsales.com/integrations">
 
@@ -43,6 +43,30 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/site/site.css">
+    <style>
+        /* INTEGRATIONS_NOTHING_NEW_V1: page-only pieces (the route an inquiry takes, plain lists, the "also connected" rows). */
+        .ig-kicker { font-size: 0.95rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+        .board > .ig-route { grid-column: 1 / -1; min-height: 0; }
+        .ig-route > h2 { max-width: none; }
+        .ig-steps { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap); counter-reset: igstep; }
+        .ig-steps li { counter-increment: igstep; border-top: 3px solid var(--accent); padding-top: 14px; }
+        .ig-steps li::before { content: counter(igstep); display: inline-grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 700; margin-bottom: 12px; }
+        .ig-steps b { display: block; font-size: 1.12rem; line-height: 1.25; margin-bottom: 6px; }
+        .ig-steps span { display: block; line-height: 1.45; }
+        ul.ig-list { margin: 0; padding-left: 1.15em; display: grid; gap: 8px; max-width: 52ch; list-style: disc; }
+        .ig-list li { line-height: 1.45; }
+        .board > .ig-also { grid-column: 1 / -1; min-height: 0; }
+        .ig-rows { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap); }
+        .ig-rows li { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid currentColor; padding-top: 12px; }
+        .ig-rows b { font-size: 1.08rem; }
+        .ig-rows em { font-style: normal; font-weight: 500; margin-top: auto; padding-top: 6px; }
+        @media (max-width: 1100px) {
+            .ig-steps, .ig-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 600px) {
+            .ig-steps, .ig-rows { grid-template-columns: 1fr; }
+        }
+    </style>
 </head>
 <body>
     <a href="#main" class="skip-link">Skip to main content</a>
@@ -76,10 +100,11 @@
         <!-- ==================== PAGE HEAD ==================== -->
         <section class="phead phead--photo" aria-labelledby="page-title">
             <div class="tile phead-title">
-                <h1 id="page-title"><span>Integrations</span></h1>
+                <p class="ig-kicker">Integrations</p>
+                <h1 id="page-title"><span>Nothing new to log into</span></h1>
             </div>
             <div class="tile tile--brandy phead-side">
-                <p class="lead rise" style="--d:260ms">EventFlow connects with the tools your restaurant already uses. No complex setup required.</p>
+                <p class="lead rise" style="--d:260ms">EventFlow works inside your events inbox and your Tripleseat. Your team keeps working where it already does, and every reply EventFlow sends is there for them to see.</p>
             </div>
             <figure class="tile photo phead-pic shutter">
                 <img src="/assets/home/giuseppe-grill-leblon-private-dining-room-rio.jpg" width="1280" height="853" fetchpriority="high" decoding="async" alt="A private dining room set for a large party, with a long wooden table, wine glasses at every place and a wall of wine bottles.">
@@ -87,10 +112,25 @@
         </section>
 
         <!-- ==================== THE BOARD ==================== -->
-        <section class="board" aria-label="Integrations">
+        <section class="board" aria-label="How EventFlow fits into your tools">
+            <article class="tile tile--paper ig-route">
+                <h2>How an inquiry travels</h2>
+                <ol class="ig-steps">
+                    <li><b>It arrives where it always does.</b><span>Your events inbox, or the web form on your Tripleseat page. Nothing changes for the guest.</span></li>
+                    <li><b>It checks before it writes.</b><span>The date against your Tripleseat calendar, and the room, minimums and menus against your own venue facts.</span></li>
+                    <li><b>It replies from your address.</b><span>From your own Outlook mailbox, in the same email thread, in about a minute during the day.</span></li>
+                    <li><b>It writes the work into Tripleseat.</b><span>A note on the lead after every reply, and a courtesy hold when the guest wants one.</span></li>
+                    <li><b>It hands off when a person should take over.</b><span>Big groups, tours and anything unusual go to your events manager by name, with an email and a Slack alert.</span></li>
+                </ol>
+            </article>
             <article class="tile tile--paper tile--wide tile--frag">
-                <h2>Tripleseat</h2>
-                <p>Deep two-way integration. Web leads are answered automatically, availability is checked against your Tripleseat calendar before every reply, running notes are written on each lead, and soft holds are placed as tentative events.</p>
+                <h2>What lands in Tripleseat</h2>
+                <ul class="ig-list">
+                    <li>A plain-English note on every lead after each reply: where it stands and what happens next.</li>
+                    <li>A courtesy hold as a tentative event, released on its own if the guest goes quiet.</li>
+                    <li>Date and headcount changes, made on the lead (or the hold EventFlow placed) when the guest changes plans mid-conversation.</li>
+                    <li>Menu choices and a BEO draft as a note on the event, once the guest picks a menu (Autopilot plan).</li>
+                </ul>
                 <p class="status">Live</p>
                 <div class="frag" data-ui role="img" aria-label="A Tripleseat lead note written by EventFlow: nothing needed right now, the ball is with the guest, and the courtesy hold is on.">
                     <div class="frag-head"><b>Tripleseat lead note</b><span>Updated Oct 17, 10:06 AM</span></div>
@@ -100,8 +140,8 @@
                 </div>
             </article>
             <article class="tile tile--accent tile--wide tile--frag">
-                <h2>Outlook / Microsoft 365</h2>
-                <p>Live for venues on Microsoft 365. EventFlow reads and replies from your venue's own Outlook mailbox with proper threading, so guests see one clean conversation.</p>
+                <h2>Replies from your own address</h2>
+                <p>EventFlow reads and replies from your venue's own Outlook mailbox (Microsoft 365), in the same email thread. Guests see one conversation with your team's name on it, and your team can read every reply in the mailbox they already use.</p>
                 <p class="status">Live</p>
                 <div class="frag" data-ui role="img" aria-label="An events inbox: a guest asks about a rehearsal dinner for 24 at 7:42 PM and the reply goes out from the venue's own address at 7:43 PM.">
                     <div class="frag-head"><b>Events inbox</b><span>events@theharborview.com</span></div>
@@ -111,9 +151,22 @@
                     </div>
                 </div>
             </article>
+            <article class="tile tile--accent">
+                <h2>Nothing to install</h2>
+                <p>EventFlow connects to Tripleseat and your mailbox directly, not through a browser add-on. There is no app to download and nothing to keep open, so it works the same on any computer, browser or phone your team uses.</p>
+            </article>
+            <article class="tile tile--paper">
+                <h2>What your team does</h2>
+                <ul class="ig-list">
+                    <li>Your IT team approves the email connection once.</li>
+                    <li>We set up your spaces, menus and policies with you.</li>
+                    <li>We supervise the first week of replies together.</li>
+                    <li>Your events manager takes over when EventFlow hands off.</li>
+                </ul>
+            </article>
             <article class="tile tile--brandy tile--wide tile--frag">
-                <h2>Knowledge Base</h2>
-                <p>Your menus, event packets, and policies become a structured knowledge base you manage from your dashboard, with version history and one-click restore.</p>
+                <h2>Answers from your own facts</h2>
+                <p>Your menus, event packets and policies become venue facts you manage from your dashboard, with version history and one-click restore. EventFlow answers only from them, and hands off what they do not cover.</p>
                 <p class="status">Live</p>
                 <div class="frag" data-ui role="img" aria-label="The venue facts the assistant answers from: the private room's size, the minimums, the group menus, the online booking limit and the corkage fee.">
                     <div class="frag-head"><b>Venue facts</b><span>Edited Oct 14 by Morgan</span></div>
@@ -126,30 +179,15 @@
                     </dl>
                 </div>
             </article>
-            <article class="tile">
-                <h2>Slack</h2>
-                <p>Get instant Slack notifications when high-priority inquiries arrive, leads are qualified, or follow-ups are sent.</p>
-                <p class="status">Live</p>
-            </article>
-            <article class="tile tile--paper">
-                <h2>Google Sheets</h2>
-                <p>Every inquiry, reply, and booking is logged with a full audit trail. Ask us for a Google Sheets export when you want the data for your own reporting.</p>
-                <p class="status">On Request</p>
-            </article>
-            <article class="tile tile--accent">
-                <h2>Gmail</h2>
-                <p>The same assistant on a Gmail or Google Workspace inbox, set up on request. Not yet available together with Tripleseat.</p>
-                <p class="status">On Request</p>
-            </article>
-            <article class="tile tile--paper">
-                <h2>SevenRooms &amp; other platforms</h2>
-                <p>Running on SevenRooms or another reservation platform? It is not connected yet. Tell us what you use.</p>
-                <p class="status">On Request</p>
-            </article>
-            <article class="tile tile--brandy tile--wide">
-                <h2>Twilio (SMS)</h2>
-                <p>Text message alerts for your team when an inquiry needs a human, from a verified number, alongside email and Slack alerts. Set up for your team on request.</p>
-                <p class="status">On Request</p>
+            <article class="tile ig-also">
+                <h2>Also connected</h2>
+                <ul class="ig-rows">
+                    <li><b>Slack</b><span>An alert in your channel when an inquiry needs a person.</span><em>Live</em></li>
+                    <li><b>Text alerts for your team</b><span>Texts to staff who sign up, from a verified number, alongside email and Slack.</span><em>On request</em></li>
+                    <li><b>Gmail or Google Workspace</b><span>The same assistant on a Gmail inbox. Not yet available together with Tripleseat.</span><em>On request</em></li>
+                    <li><b>Google Sheets</b><span>An export of every inquiry, reply and booking for your own reporting.</span><em>On request</em></li>
+                    <li><b>SevenRooms and others</b><span>Not connected yet. Tell us what you use.</span><em>Not yet</em></li>
+                </ul>
             </article>
         </section>
 
@@ -185,6 +223,7 @@
                     <a href="/about">About</a>
                     <a href="/blog">Blog</a>
                     <a href="/careers">Careers</a>
+                    <a href="/demo-request">Request a demo</a>
                     <a href="/#contact">Contact</a>
                 </div>
                 <div class="foot-col">
