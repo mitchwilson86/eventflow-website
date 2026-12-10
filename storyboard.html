@@ -76,6 +76,8 @@
     .sb-play::after { content: ''; position: absolute; left: 17px; top: 13px; border-left: 14px solid #001524; border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
     .sb-text { font-size: 14px; line-height: 1.55; color: #1B2A33; white-space: pre-wrap; margin: 10px 0 0 0; overflow-wrap: anywhere; }
     .sb-more { font-family: inherit; font-size: 13px; font-weight: 600; color: #15616D; background: none; border: 0; padding: 4px 0 0; cursor: pointer; }
+    .sb-swapnote { font-size: 13px; line-height: 1.5; color: #1B2A33; background: #FFF4E3; border-radius: 8px; padding: 8px 10px; margin-top: 8px; max-width: 640px; }
+    .sb-newnote { font-size: 12px; font-weight: 700; color: #B45309; padding-top: 6px; }
     .sb-foot { margin-top: 18px; font-size: 13px; color: #4A5A63; line-height: 1.6; }
 
     @media (max-width: 860px) {
@@ -104,7 +106,7 @@
   <div class="sb-loader" id="loader">Opening the storyboard...</div>
   <div class="sb-error" id="error" style="display:none"></div>
   <div class="sb-grid" id="grid" style="display:none"></div>
-  <p class="sb-foot" id="foot" style="display:none">Approve sends a post to the posting queue for its planned time. Kill removes it. Swap removes it and asks for a different post in that slot (the new post is written by hand for now, it is not automatic yet). You can undo any of them until the post is out. "Edit words" opens the post on its own page.</p>
+  <p class="sb-foot" id="foot" style="display:none">Approve sends a post to the posting queue for its planned time. Kill removes it. Swap removes it and asks for a different post in that slot (the new one is written for you in about two minutes and shows up here by itself, waiting for your approval; a slot can be swapped twice). You can undo any of them until the post is out. "Edit words" opens the post on its own page.</p>
 </div>
 
 <script>
@@ -112,7 +114,9 @@
    showing what that platform gets (the picture, the carousel, the words, the video). Public and token-gated exactly like
    social.html: ?ts=<token>.<token>.<token>, each token the credential for its own post only. Nothing is decided by opening
    the link; every decision is a button press that calls decide_social_post (approve / undo) or note_social_post
-   (kill / swap: a skip through decide_social_post plus the reason). All rules live in SQL. */
+   (kill / swap: a skip through decide_social_post plus the reason). All rules live in SQL.
+   SOCIAL_SWAP_V1: a swap gets a new post written for the slot. get_social_post_note says how far that is and, once it is
+   written, gives the new post's own code, so this page (opened with the old codes) shows the new post in that row. */
 var params = new URLSearchParams(window.location.search);
 var tokens = (params.get('ts') || params.get('t') || '').split(/[.,\s]+/).map(function (x) {
   var run = x.match(/[0-9a-f]{16,}/i); return run ? run[0] : '';
@@ -124,6 +128,7 @@ var COLS = { linkedin_personal: 'Your LinkedIn', linkedin_page: 'EventFlow Linke
 var PILLARS = { proof: 'Proof post', show: 'Show it working', teach: 'Teaching post', founder: 'Founder story', talking: 'Video' };
 var REASONS = ['Too close to a past post', 'Wrong tone', 'Not true for restaurants', 'Do not like the picture', 'Not this week', 'Other'];
 var SNIP = 150;
+var polls = 0, pollTimer = null, POLL_MS = 10000, POLL_MAX = 60;
 
 window.addEventListener('load', boot);
 
@@ -135,21 +140,69 @@ async function boot() {
   try {
     var sb = await getSupabase();
     for (var i = 0; i < tokens.length; i++) {
-      var row = { token: tokens[i], ctx: null, note: { reason: null, swap: false }, error: '', ask: '', pick: '', more: {}, slide: {} };
-      var res = await sb.rpc('get_social_post', { p_token: row.token });
-      if (res.error) { row.error = human(res.error.message); rows.push(row); continue; }
-      row.ctx = res.data || {};
-      if (row.ctx.status === 'skipped') {
-        var n = await sb.rpc('get_social_post_note', { p_token: row.token });
-        if (!n.error && n.data) row.note = n.data;
-      }
-      rows.push(row);
+      rows.push(await loadRow(sb, tokens[i]));
     }
+    /* two old codes that lead to the same new post show it once */
+    rows = rows.filter(function (r, k) { return rows.findIndex(function (x) { return x.token === r.token; }) === k; });
     rows = rows.filter(function (r) { return r.ctx; });
     if (!rows.length) return fail('We could not open these posts. The link may have expired; the newest email has a fresh one.');
     rows.sort(function (a, b) { return String(a.ctx.scheduled_for || '').localeCompare(String(b.ctx.scheduled_for || '')); });
     draw();
+    watch();
   } catch (err) { fail(human((err && err.message) || String(err))); }
+}
+
+/* One post by its code. When that post was swapped and its replacement is written, the replacement is loaded instead
+   (and its own replacement after that, at most three steps). */
+async function loadRow(sb, token) {
+  var row = { token: token, ctx: null, note: { reason: null, swap: false }, error: '', ask: '', pick: '', more: {}, slide: {} };
+  for (var hop = 0; hop < 4; hop++) {
+    var res = await sb.rpc('get_social_post', { p_token: row.token });
+    if (res.error) { if (!row.ctx) row.error = human(res.error.message); break; }
+    row.ctx = res.data || {};
+    var n = await sb.rpc('get_social_post_note', { p_token: row.token });
+    row.note = (!n.error && n.data) ? n.data : { reason: null, swap: false };
+    var next = String(row.note.replacement || '');
+    if (!/^[0-9a-f]{16,}$/i.test(next) || next === row.token) break;
+    row.token = next;
+  }
+  return row;
+}
+function isWriting(r) { return stateOf(r) === 'swap' && (r.note.swap_status === 'waiting' || r.note.swap_status === 'writing'); }
+
+/* While a new post is being written, look every ten seconds (for ten minutes) and put it in its row when it is there. */
+function watch() {
+  if (pollTimer || polls >= POLL_MAX || !rows.some(isWriting)) return;
+  pollTimer = setTimeout(async function () {
+    pollTimer = null; polls++;
+    var changed = false;
+    try {
+      var sb = await getSupabase();
+      for (var i = 0; i < rows.length; i++) {
+        if (!isWriting(rows[i])) continue;
+        var n = await sb.rpc('get_social_post_note', { p_token: rows[i].token });
+        if (n.error || !n.data) continue;
+        if (n.data.replacement) { var fresh = await loadRow(sb, rows[i].token); if (fresh.ctx && fresh.token !== rows[i].token) { fresh.isNew = true; rows[i] = fresh; changed = true; } }
+        else if (n.data.swap_status !== rows[i].note.swap_status || !n.data.swap) { rows[i].note = n.data; changed = true; if (!n.data.swap) { var again = await loadRow(sb, rows[i].token); if (again.ctx) rows[i] = again; } }
+      }
+    } catch (e) { /* the next look tries again */ }
+    var typing = rows.some(function (r) { return r.ask; });
+    if ((changed || polls >= POLL_MAX) && !busy && !typing) draw();
+    watch();
+  }, POLL_MS);
+}
+var SWAP_FAIL = {
+  too_late: 'It is too close to this post\'s time to write a new one. Undo brings this post back.',
+  limit: 'This slot was already swapped twice, so no third post is written. Undo brings this post back, or leave the slot empty this week.',
+  video: 'A video post cannot be swapped for a new one. Undo brings it back, or leave it killed.',
+  no_answer: 'A new post could not be written for this slot. Undo brings this post back.'
+};
+function swapLine(r) {
+  var st = r.note.swap_status;
+  if (st === 'failed') return SWAP_FAIL[r.note.swap_detail] || 'A new post could not be written this time. Undo brings this post back, and you can press Swap again to try once more.';
+  if (st === 'waiting' || st === 'writing') return polls >= POLL_MAX ? 'The new post is taking longer than usual. Open this page again later; it will be in this row when it is written.'
+    : 'A new post is being written for this slot. It takes about two minutes and shows up here by itself. You can close this page: the button in your email will show the new post.';
+  return '';
 }
 
 function fail(msg) {
@@ -236,16 +289,18 @@ function headOf(r, i) {
   left.appendChild(el('div', 'sb-day', dayOf(c.scheduled_for) + '  ·  ' + (PILLARS[c.pillar] || 'Post')));
   left.appendChild(el('p', 'sb-title', c.title || ''));
   if (r.note.reason && (s === 'killed' || s === 'swap')) left.appendChild(el('div', 'sb-shape', 'Your reason: ' + r.note.reason));
+  if (s === 'swap' && swapLine(r)) left.appendChild(el('div', 'sb-swapnote', swapLine(r)));
+  if (r.note.replaces && s !== 'swap') left.appendChild(el('div', 'sb-newnote', 'New post, written to replace the one you swapped.'));
   head.appendChild(left);
   var acts = el('div', 'sb-acts');
   var pill = { drafted: ['Waiting for you', ''], approved: ['Approved', 'good'], scheduled: ['Scheduled', 'good'], publishing: ['Being sent', 'good'], posted: ['Posted', 'good'],
-    killed: ['Killed', 'gone'], swap: ['Swap asked', 'swap'], expired: ['Expired', 'gone'], failed: ['Could not be sent', 'gone'] }[s] || [s, ''];
+    killed: ['Killed', 'gone'], swap: [isWriting(r) ? 'Writing a new one' : (r.note.swap_status === 'failed' ? 'No new post' : 'Swap asked'), r.note.swap_status === 'failed' ? 'gone' : 'swap'], expired: ['Expired', 'gone'], failed: ['Could not be sent', 'gone'] }[s] || [s, ''];
   acts.appendChild(el('span', 'sb-pill ' + pill[1], pill[0]));
   function btn(text, cls, fn) { var b = el('button', 'sb-btn small ' + cls, text); b.disabled = busy; b.onclick = fn; acts.appendChild(b); }
   if (!isLocked(r)) {
     if (s === 'drafted' || s === 'failed') {
       btn('Approve', 'approve', function () { act(i, 'approve'); });
-      btn('Swap', 'plain', function () { ask(i, 'swap'); });
+      if ((c.media || {}).type !== 'video') btn('Swap', 'plain', function () { ask(i, 'swap'); });
       btn('Kill', 'kill', function () { ask(i, 'kill'); });
     } else {
       btn('Undo', 'plain', function () { act(i, 'undo'); });
@@ -340,18 +395,19 @@ async function act(i, what, why) {
       res = await sb.rpc('note_social_post', { p_token: r.token, p_kind: what, p_reason: why || '' });
       if (res.error) throw new Error(res.error.message);
       r.ctx = res.data || r.ctx;
-      r.note = { reason: r.ctx.note_reason || null, swap: !!r.ctx.swap };
+      r.note = { reason: r.ctx.note_reason || null, swap: !!r.ctx.swap, swap_status: r.ctx.swap ? 'waiting' : null, replaces: !!(r.note && r.note.replaces) };
+      if (r.ctx.swap) polls = 0;
       if (r.ctx.locked) r.error = 'This post can no longer be changed (it is ' + (r.ctx.reason === 'expired' ? 'expired' : 'already going out') + ').';
     } else {
       res = await sb.rpc('decide_social_post', { p_token: r.token, p_decision: what, p_edits: null });
       if (res.error) throw new Error(res.error.message);
       r.ctx = res.data || r.ctx;
-      if (what === 'undo') { await sb.rpc('note_social_post', { p_token: r.token, p_kind: 'clear', p_reason: null }); r.note = { reason: null, swap: false }; }
+      if (what === 'undo') { await sb.rpc('note_social_post', { p_token: r.token, p_kind: 'clear', p_reason: null }); r.note = { reason: null, swap: false, replaces: !!(r.note && r.note.replaces) }; }
       if (r.ctx.locked) r.error = 'This post can no longer be changed.';
     }
     r.ask = ''; r.pick = '';
   } catch (err) { r.error = human((err && err.message) || String(err)); }
-  busy = false; draw();
+  busy = false; draw(); watch();
 }
 
 async function approveAll() {
