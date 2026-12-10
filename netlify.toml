@@ -123,6 +123,12 @@
   to = "/social.html"
   status = 200
 
+# SOCIAL_STORYBOARD_V1 (2026-12-10): the week's posts as a storyboard, a column per platform.
+[[redirects]]
+  from = "/storyboard"
+  to = "/storyboard.html"
+  status = 200
+
 # SOCIAL_PAGE_V1 (2026-11-19): the page social posts link to (a demo request from it counts as "from social").
 [[redirects]]
   from = "/see-it"

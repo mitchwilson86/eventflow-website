@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>This week's storyboard</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" href="/favicon.png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/eventflow-shared.css" />
+  <link rel="stylesheet" href="/bookings.css" />
+  <script src="/bookings-shared.js"></script>
+  <style>
+    body { background: #EEF2F4; }
+    .sb-wrap { max-width: 1240px; margin: 0 auto; padding: 24px 20px 96px; }
+    .sb-top { background: #001524; color: #FFF8EE; border-radius: 18px; padding: 22px 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+    .sb-top h1 { font-size: 24px; font-weight: 700; margin: 0; color: #FFF8EE; letter-spacing: -0.01em; }
+    .sb-top p { margin: 4px 0 0 0; font-size: 14px; color: rgba(255,248,238,.72); }
+    .sb-top .grow { flex: 1 1 280px; }
+    .sb-count { font-size: 14px; color: #FFECD1; font-weight: 600; }
+    .sb-btn { font-family: inherit; font-size: 14px; font-weight: 600; border-radius: 999px; padding: 9px 18px; border: 1px solid transparent; cursor: pointer; line-height: 1.2; }
+    .sb-btn:disabled { opacity: .5; cursor: default; }
+    .sb-btn.go { background: #FF7D00; color: #001524; }
+    .sb-btn.approve { background: #15616D; color: #fff; }
+    .sb-btn.plain { background: #fff; color: #001524; border-color: #CBD5DA; }
+    .sb-btn.kill { background: #fff; color: #9B2C2C; border-color: #E3B7B7; }
+    .sb-btn.small { padding: 6px 12px; font-size: 13px; }
+    .sb-preview { background: #FFECD1; border-radius: 12px; padding: 10px 16px; font-size: 14px; color: #001524; margin-top: 14px; }
+    .sb-loader, .sb-error { text-align: center; color: #4A5A63; padding: 56px 0; font-size: 15px; }
+    .sb-error { background: #fff; border-radius: 16px; margin-top: 16px; padding: 40px 24px; }
+
+    /* Layout B: one column per platform, one row per post. */
+    .sb-grid { display: grid; gap: 0; margin-top: 18px; align-items: stretch; }
+    .sb-colhead { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #4A5A63; padding: 8px 14px 0; position: sticky; top: 0; background: #EEF2F4; z-index: 2; }
+    .sb-post { grid-column: 1 / -1; background: #fff; border-radius: 16px 16px 0 0; padding: 16px 20px 12px; margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; box-shadow: 0 1px 2px rgba(0,21,36,.05); }
+    .sb-post .grow { flex: 1 1 320px; min-width: 0; }
+    .sb-day { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #15616D; }
+    .sb-title { font-size: 17px; font-weight: 600; color: #001524; margin: 2px 0 0 0; line-height: 1.35; }
+    .sb-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .sb-pill { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 4px 10px; background: #E6ECEF; color: #33444D; }
+    .sb-pill.good { background: #15616D; color: #fff; }
+    .sb-pill.swap { background: #FF7D00; color: #001524; }
+    .sb-pill.gone { background: #F3DADA; color: #7A2222; }
+    .sb-why { grid-column: 1 / -1; background: #FFF8EE; padding: 14px 20px; border-top: 1px solid #F0E2C8; }
+    .sb-why h4 { margin: 0 0 8px 0; font-size: 14px; font-weight: 600; color: #001524; }
+    .sb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sb-chip { font-family: inherit; font-size: 13px; border-radius: 999px; padding: 6px 12px; background: #fff; border: 1px solid #D9CDB5; color: #001524; cursor: pointer; }
+    .sb-chip.on { background: #001524; color: #FFF8EE; border-color: #001524; }
+    .sb-why input { width: 100%; max-width: 520px; box-sizing: border-box; margin-top: 10px; padding: 8px 12px; border: 1px solid #D9CDB5; border-radius: 8px; font-family: inherit; font-size: 14px; background: #fff; color: #001524; }
+    .sb-why .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .sb-err { grid-column: 1 / -1; background: #F3DADA; color: #7A2222; font-size: 14px; padding: 8px 20px; }
+    .sb-cell { background: #fff; padding: 4px 14px 16px; border-top: 1px solid #EEF2F4; border-left: 1px solid #EEF2F4; min-width: 0; }
+    .sb-cell.first { padding-left: 20px; border-left: 0; border-radius: 0 0 0 16px; }
+    .sb-cell.last { padding-right: 20px; border-radius: 0 0 16px 0; }
+    .sb-cell.off { background: #FAFBFC; }
+    .sb-cell.off .sb-tile { opacity: .7; }
+    .sb-plat { display: none; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #4A5A63; padding: 10px 0 6px; }
+    .sb-shape { font-size: 12px; font-weight: 600; color: #15616D; padding: 10px 0 8px; }
+    .sb-rough { border-radius: 12px; overflow: hidden; background: #F4F6F7; }
+    .sb-rough > a img { display: block; width: auto; max-width: 100%; max-height: 300px; margin: 0 auto; }
+    .sb-rough a { display: block; line-height: 0; }
+    .sb-thumbs { display: flex; gap: 4px; padding: 4px; overflow-x: auto; }
+    .sb-thumbs img { width: 44px; border-radius: 4px; flex: 0 0 auto; cursor: pointer; opacity: .6; }
+    .sb-thumbs img.on { opacity: 1; outline: 2px solid #FF7D00; }
+    .sb-tile { min-height: 300px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; text-align: center; padding: 18px; font-size: 14px; line-height: 1.45; }
+    .sb-tile.words { background: #FFECD1; color: #001524; min-height: 96px; }
+    .sb-tile.video { background: #001524; color: #FFF8EE; }
+    .sb-tile.video a { color: #FF9B3D; font-weight: 600; }
+    .sb-tile.none { background: transparent; border: 1.5px dashed #C3CED4; color: #4A5A63; min-height: 96px; margin-top: 12px; border-radius: 12px; }
+    .sb-tile b { font-size: 15px; }
+    .sb-play { width: 44px; height: 44px; border-radius: 50%; background: #FF7D00; position: relative; }
+    .sb-play::after { content: ''; position: absolute; left: 17px; top: 13px; border-left: 14px solid #001524; border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
+    .sb-text { font-size: 14px; line-height: 1.55; color: #1B2A33; white-space: pre-wrap; margin: 10px 0 0 0; overflow-wrap: anywhere; }
+    .sb-more { font-family: inherit; font-size: 13px; font-weight: 600; color: #15616D; background: none; border: 0; padding: 4px 0 0; cursor: pointer; }
+    .sb-foot { margin-top: 18px; font-size: 13px; color: #4A5A63; line-height: 1.6; }
+
+    @media (max-width: 860px) {
+      .sb-grid { display: block !important; }
+      .sb-colhead { display: none; }
+      .sb-plat { display: block; }
+      .sb-cell, .sb-cell.first, .sb-cell.last { padding: 4px 20px 16px; border-radius: 0; }
+      .sb-cell.last { border-radius: 0 0 16px 16px; }
+      .sb-cell.off { display: none; }
+      .sb-rough { max-width: 340px; }
+      .sb-cell { border-left: 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="sb-wrap">
+  <div class="sb-top">
+    <div class="grow">
+      <h1 id="week-title">This week's storyboard</h1>
+      <p id="week-sub">One row per post, one column per platform. Approve what you like, swap or kill the rest.</p>
+    </div>
+    <div class="sb-count" id="count"></div>
+    <button class="sb-btn go" id="btn-all" style="display:none" onclick="approveAll()">Approve all waiting</button>
+  </div>
+  <div class="sb-preview" id="preview" style="display:none"><strong>Preview mode.</strong> Approving only marks a post. Nothing is sent to Publer and nothing is posted while EventFlow's social posts are in preview.</div>
+  <div class="sb-loader" id="loader">Opening the storyboard...</div>
+  <div class="sb-error" id="error" style="display:none"></div>
+  <div class="sb-grid" id="grid" style="display:none"></div>
+  <p class="sb-foot" id="foot" style="display:none">Approve sends a post to the posting queue for its planned time. Kill removes it. Swap removes it and asks for a different post in that slot (the new post is written by hand for now, it is not automatic yet). You can undo any of them until the post is out. "Edit words" opens the post on its own page.</p>
+</div>
+
+<script>
+/* SOCIAL_STORYBOARD_V1 (2026-12-10). The week's posts in "layout B": a column per platform, a row per post, each cell
+   showing what that platform gets (the picture, the carousel, the words, the video). Public and token-gated exactly like
+   social.html: ?ts=<token>.<token>.<token>, each token the credential for its own post only. Nothing is decided by opening
+   the link; every decision is a button press that calls decide_social_post (approve / undo) or note_social_post
+   (kill / swap: a skip through decide_social_post plus the reason). All rules live in SQL. */
+var params = new URLSearchParams(window.location.search);
+var tokens = (params.get('ts') || params.get('t') || '').split(/[.,\s]+/).map(function (x) {
+  var run = x.match(/[0-9a-f]{16,}/i); return run ? run[0] : '';
+}).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).slice(0, 12);
+var rows = [];      /* { token, ctx, note: { reason, swap }, error, ask: ''|'kill'|'swap', pick, more: {} , slide: {} } */
+var busy = false;
+var ORDER = ['linkedin_personal', 'linkedin_page', 'instagram', 'tiktok'];
+var COLS = { linkedin_personal: 'Your LinkedIn', linkedin_page: 'EventFlow LinkedIn page', instagram: 'Instagram', tiktok: 'TikTok' };
+var PILLARS = { proof: 'Proof post', show: 'Show it working', teach: 'Teaching post', founder: 'Founder story', talking: 'Video' };
+var REASONS = ['Too close to a past post', 'Wrong tone', 'Not true for restaurants', 'Do not like the picture', 'Not this week', 'Other'];
+var SNIP = 150;
+
+window.addEventListener('load', boot);
+
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function httpsOnly(list) { return (Array.isArray(list) ? list : []).filter(function (u) { return /^https:\/\//.test(String(u || '')); }); }
+
+async function boot() {
+  if (!tokens.length) return fail('This link is missing its codes. Please open it again from the "This week\'s posts" email.');
+  try {
+    var sb = await getSupabase();
+    for (var i = 0; i < tokens.length; i++) {
+      var row = { token: tokens[i], ctx: null, note: { reason: null, swap: false }, error: '', ask: '', pick: '', more: {}, slide: {} };
+      var res = await sb.rpc('get_social_post', { p_token: row.token });
+      if (res.error) { row.error = human(res.error.message); rows.push(row); continue; }
+      row.ctx = res.data || {};
+      if (row.ctx.status === 'skipped') {
+        var n = await sb.rpc('get_social_post_note', { p_token: row.token });
+        if (!n.error && n.data) row.note = n.data;
+      }
+      rows.push(row);
+    }
+    rows = rows.filter(function (r) { return r.ctx; });
+    if (!rows.length) return fail('We could not open these posts. The link may have expired; the newest email has a fresh one.');
+    rows.sort(function (a, b) { return String(a.ctx.scheduled_for || '').localeCompare(String(b.ctx.scheduled_for || '')); });
+    draw();
+  } catch (err) { fail(human((err && err.message) || String(err))); }
+}
+
+function fail(msg) {
+  document.getElementById('loader').style.display = 'none';
+  var e = document.getElementById('error'); e.textContent = msg; e.style.display = 'block';
+}
+function human(msg) {
+  msg = String(msg || '');
+  if (/token expired/i.test(msg)) return 'This link has expired. The post will be in a newer email.';
+  if (/token not found|invalid token/i.test(msg)) return 'This link is not valid. Please open it again from the email.';
+  if (/reason too long/i.test(msg)) return 'That note is too long. Please keep it under 300 characters.';
+  return 'Something went wrong. Please try again in a minute.';
+}
+
+function stateOf(r) {
+  var c = r.ctx, s = c.expired ? 'expired' : c.status;
+  if (s === 'skipped') return r.note.swap ? 'swap' : 'killed';
+  return s;
+}
+function isWaiting(r) { return stateOf(r) === 'drafted'; }
+function isLocked(r) { return ['posted', 'publishing', 'expired'].indexOf(stateOf(r)) !== -1; }
+function dayOf(iso) {
+  try { return new Date(iso).toLocaleString('en-US', { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) + ' Central'; }
+  catch (e) { return ''; }
+}
+
+/* What one platform gets for one post: { label, kind: pictures|words|video|none, pics, link } */
+function cellOf(c, p) {
+  if ((c.platforms || []).indexOf(p) === -1) return { kind: 'none', label: '' };
+  var m = c.media || {};
+  var fm = (m.formats && typeof m.formats === 'object') ? m.formats : null;
+  if (m.type === 'video') return { kind: 'video', label: 'Video', link: /^https:\/\//.test(String(m.web_url || '')) ? m.web_url : '', made: true };
+  var f = fm ? fm[p] : null;
+  var slides = m.source === 'slides' ? httpsOnly(m.urls) : [];
+  var one = httpsOnly([m.url]);
+  if (f === 'video') return { kind: 'video', label: 'Short video with voice', made: false, pics: httpsOnly([m.single_url || slides[0]]) };
+  if (f === 'text') return { kind: 'words', label: 'Words only' };
+  if (f === 'carousel') return { kind: 'pictures', label: 'Carousel of ' + slides.length, pics: slides };
+  if (f === 'slideshow') return { kind: 'pictures', label: 'Slideshow of ' + slides.length + ' (you add a sound in the TikTok app)', pics: slides };
+  if (f === 'picture') return { kind: 'pictures', label: m.source === 'mitchell' ? 'Your own picture' : 'One picture', pics: slides.length ? httpsOnly([m.single_url || slides[0]]) : one };
+  if (!fm && m.type === 'image' && one.length) return { kind: 'pictures', label: 'One picture', pics: one };
+  return { kind: 'words', label: 'Words only' };
+}
+
+function draw() {
+  document.getElementById('loader').style.display = 'none';
+  var first = rows[0].ctx;
+  document.getElementById('preview').style.display = first.mode === 'preview' ? 'block' : 'none';
+  if (first.week_of) {
+    try { document.getElementById('week-title').textContent = 'Storyboard for the week of ' + new Date(first.week_of + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' }); } catch (e) {}
+  }
+  var cols = ORDER.filter(function (p) { return rows.some(function (r) { return (r.ctx.platforms || []).indexOf(p) !== -1; }); });
+  var grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  grid.style.gridTemplateColumns = 'repeat(' + cols.length + ', minmax(0, 1fr))';
+  cols.forEach(function (p) { grid.appendChild(el('div', 'sb-colhead', COLS[p])); });
+  rows.forEach(function (r, i) {
+    grid.appendChild(headOf(r, i));
+    if (r.error) grid.appendChild(el('div', 'sb-err', r.error));
+    if (r.ask) grid.appendChild(askOf(r, i));
+    cols.forEach(function (p, k) {
+      var cell = el('div', 'sb-cell' + (k === 0 ? ' first' : '') + (k === cols.length - 1 ? ' last' : ''));
+      var c = cellOf(r.ctx, p);
+      if (c.kind === 'none') cell.className += ' off';
+      cell.appendChild(el('div', 'sb-plat', COLS[p]));
+      fillCell(cell, r, i, p, c);
+      grid.appendChild(cell);
+    });
+  });
+  grid.style.display = 'grid';
+  document.getElementById('foot').style.display = 'block';
+  var waiting = rows.filter(isWaiting).length;
+  var ok = rows.filter(function (r) { return ['approved', 'scheduled', 'publishing', 'posted'].indexOf(stateOf(r)) !== -1; }).length;
+  document.getElementById('count').textContent = ok + ' of ' + rows.length + ' approved' + (waiting ? ', ' + waiting + ' waiting' : '');
+  var all = document.getElementById('btn-all');
+  all.style.display = waiting > 1 ? 'inline-block' : 'none';
+  all.disabled = busy;
+}
+
+function headOf(r, i) {
+  var c = r.ctx, s = stateOf(r);
+  var head = el('div', 'sb-post');
+  var left = el('div', 'grow');
+  left.appendChild(el('div', 'sb-day', dayOf(c.scheduled_for) + '  ·  ' + (PILLARS[c.pillar] || 'Post')));
+  left.appendChild(el('p', 'sb-title', c.title || ''));
+  if (r.note.reason && (s === 'killed' || s === 'swap')) left.appendChild(el('div', 'sb-shape', 'Your reason: ' + r.note.reason));
+  head.appendChild(left);
+  var acts = el('div', 'sb-acts');
+  var pill = { drafted: ['Waiting for you', ''], approved: ['Approved', 'good'], scheduled: ['Scheduled', 'good'], publishing: ['Being sent', 'good'], posted: ['Posted', 'good'],
+    killed: ['Killed', 'gone'], swap: ['Swap asked', 'swap'], expired: ['Expired', 'gone'], failed: ['Could not be sent', 'gone'] }[s] || [s, ''];
+  acts.appendChild(el('span', 'sb-pill ' + pill[1], pill[0]));
+  function btn(text, cls, fn) { var b = el('button', 'sb-btn small ' + cls, text); b.disabled = busy; b.onclick = fn; acts.appendChild(b); }
+  if (!isLocked(r)) {
+    if (s === 'drafted' || s === 'failed') {
+      btn('Approve', 'approve', function () { act(i, 'approve'); });
+      btn('Swap', 'plain', function () { ask(i, 'swap'); });
+      btn('Kill', 'kill', function () { ask(i, 'kill'); });
+    } else {
+      btn('Undo', 'plain', function () { act(i, 'undo'); });
+    }
+    if (s !== 'scheduled') {
+      var a = el('a', 'sb-btn small plain', 'Edit words'); a.href = '/social?t=' + encodeURIComponent(r.token) + '&d=edit'; a.target = '_blank'; a.rel = 'noopener'; a.style.textDecoration = 'none';
+      acts.appendChild(a);
+    }
+  }
+  head.appendChild(acts);
+  return head;
+}
+
+function askOf(r, i) {
+  var box = el('div', 'sb-why');
+  box.appendChild(el('h4', '', r.ask === 'swap' ? 'Swap this post for a different one. What was wrong with it?' : 'Kill this post. What was wrong with it?'));
+  var chips = el('div', 'sb-chips');
+  REASONS.forEach(function (t) {
+    var b = el('button', 'sb-chip' + (r.pick === t ? ' on' : ''), t);
+    b.onclick = function () { r.pick = r.pick === t ? '' : t; var keep = document.getElementById('why-' + i).value; draw(); document.getElementById('why-' + i).value = keep; };
+    chips.appendChild(b);
+  });
+  box.appendChild(chips);
+  var input = el('input'); input.type = 'text'; input.id = 'why-' + i; input.maxLength = 200; input.placeholder = 'Anything to add? (optional)';
+  box.appendChild(input);
+  var row = el('div', 'row');
+  var go = el('button', 'sb-btn small ' + (r.ask === 'swap' ? 'go' : 'kill'), r.ask === 'swap' ? 'Swap it' : 'Kill it'); go.disabled = busy;
+  go.onclick = function () {
+    var extra = (document.getElementById('why-' + i).value || '').trim();
+    var why = [r.pick, extra].filter(Boolean).join(': ');
+    act(i, r.ask, why);
+  };
+  var no = el('button', 'sb-btn small plain', 'Cancel'); no.onclick = function () { r.ask = ''; r.pick = ''; draw(); };
+  row.appendChild(go); row.appendChild(no);
+  box.appendChild(row);
+  return box;
+}
+function ask(i, kind) { rows.forEach(function (r) { r.ask = ''; r.pick = ''; }); rows[i].ask = kind; rows[i].error = ''; draw(); }
+
+function fillCell(cell, r, i, p, c) {
+  if (c.kind === 'none') { cell.appendChild(el('div', 'sb-tile none', 'Not on ' + COLS[p] + ' for this post')); return; }
+  cell.appendChild(el('div', 'sb-shape', c.label));
+  if (c.kind === 'pictures' && c.pics && c.pics.length) {
+    var at = Math.min(r.slide[p] || 0, c.pics.length - 1);
+    var rough = el('div', 'sb-rough');
+    var a = el('a'); a.href = c.pics[at]; a.target = '_blank'; a.rel = 'noopener';
+    var img = el('img'); img.src = c.pics[at]; img.loading = 'lazy'; img.alt = c.pics.length > 1 ? 'Picture ' + (at + 1) + ' of ' + c.pics.length : 'The picture for this post';
+    a.appendChild(img); rough.appendChild(a);
+    if (c.pics.length > 1) {
+      var th = el('div', 'sb-thumbs');
+      c.pics.forEach(function (u, k) {
+        var t = el('img', k === at ? 'on' : ''); t.src = u; t.loading = 'lazy'; t.alt = 'Show picture ' + (k + 1);
+        t.onclick = function () { r.slide[p] = k; draw(); };
+        th.appendChild(t);
+      });
+      rough.appendChild(th);
+    }
+    cell.appendChild(rough);
+  } else if (c.kind === 'video') {
+    var v = el('div', 'sb-rough');
+    var tile = el('div', 'sb-tile video');
+    tile.appendChild(el('div', 'sb-play'));
+    if (c.made) {
+      tile.appendChild(el('b', '', 'The video is made'));
+      if (c.link) { var l = el('a', '', 'Watch it'); l.href = c.link; l.target = '_blank'; l.rel = 'noopener'; tile.appendChild(l); }
+    } else {
+      tile.appendChild(el('b', '', 'Video not made yet'));
+      tile.appendChild(el('span', '', 'It is made Sunday night from this post\'s slides, read aloud. If it is not made in time, this goes out as pictures.'));
+    }
+    v.appendChild(tile); cell.appendChild(v);
+  } else {
+    cell.appendChild(el('div', 'sb-tile words', 'No picture here. The words below are the whole post.'));
+  }
+  var full = String((r.ctx.body_by_platform || {})[p] || '');
+  var open = !!r.more[p] || full.length <= SNIP;
+  cell.appendChild(el('p', 'sb-text', open ? full : full.slice(0, SNIP).replace(/\s+\S*$/, '') + ' ...'));
+  if (full.length > SNIP) {
+    var m = el('button', 'sb-more', open ? 'Show less' : 'Read all of it');
+    m.onclick = function () { r.more[p] = !open; draw(); };
+    cell.appendChild(m);
+  }
+}
+
+async function act(i, what, why) {
+  if (busy) return;
+  var r = rows[i];
+  busy = true; r.error = ''; draw();
+  try {
+    var sb = await getSupabase();
+    var res;
+    if (what === 'kill' || what === 'swap') {
+      res = await sb.rpc('note_social_post', { p_token: r.token, p_kind: what, p_reason: why || '' });
+      if (res.error) throw new Error(res.error.message);
+      r.ctx = res.data || r.ctx;
+      r.note = { reason: r.ctx.note_reason || null, swap: !!r.ctx.swap };
+      if (r.ctx.locked) r.error = 'This post can no longer be changed (it is ' + (r.ctx.reason === 'expired' ? 'expired' : 'already going out') + ').';
+    } else {
+      res = await sb.rpc('decide_social_post', { p_token: r.token, p_decision: what, p_edits: null });
+      if (res.error) throw new Error(res.error.message);
+      r.ctx = res.data || r.ctx;
+      if (what === 'undo') { await sb.rpc('note_social_post', { p_token: r.token, p_kind: 'clear', p_reason: null }); r.note = { reason: null, swap: false }; }
+      if (r.ctx.locked) r.error = 'This post can no longer be changed.';
+    }
+    r.ask = ''; r.pick = '';
+  } catch (err) { r.error = human((err && err.message) || String(err)); }
+  busy = false; draw();
+}
+
+async function approveAll() {
+  if (busy) return;
+  for (var i = 0; i < rows.length; i++) { if (isWaiting(rows[i])) await act(i, 'approve'); }
+}
+</script>
+</body>
+</html>
