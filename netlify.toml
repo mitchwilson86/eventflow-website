@@ -77,6 +77,12 @@
   to = "/integrations/tripleseat.html"
   status = 200
 
+# HOW_IT_WORKS_PAGE_V1 (2026-12-10): the sample inquiry page.
+[[redirects]]
+  from = "/how-it-works"
+  to = "/how-it-works.html"
+  status = 200
+
 # SERVICE_PROMISES_V1 (2026-10-20)
 [[redirects]]
   from = "/promises"

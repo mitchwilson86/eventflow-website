@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How It Works: One Event Inquiry, Start to Finish | EventFlow</title>
+    <!-- Favicon -->
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" href="/favicon.png" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="description" content="Follow one sample event inquiry through EventFlow: the reply from your own inbox, the courtesy hold in Tripleseat, the menu, and the handoff to your team.">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="How It Works: One Event Inquiry, Start to Finish | EventFlow">
+    <meta property="og:description" content="Follow one sample event inquiry through EventFlow: the reply from your own inbox, the courtesy hold in Tripleseat, the menu, and the handoff to your team.">
+    <meta property="og:url" content="https://eventflowsales.com/how-it-works">
+    <meta property="og:image" content="https://eventflowsales.com/assets/site/share.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="EventFlow: private-event inquiries, answered in about a minute, from your own inbox and inside Tripleseat.">
+    <meta property="og:site_name" content="EventFlow">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://eventflowsales.com/assets/site/share.png">
+    <meta name="twitter:title" content="How It Works: One Event Inquiry, Start to Finish | EventFlow">
+    <meta name="twitter:description" content="Follow one sample event inquiry through EventFlow: the reply from your own inbox, the courtesy hold in Tripleseat, the menu, and the handoff to your team.">
+
+    <link rel="canonical" href="https://eventflowsales.com/how-it-works">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "EventFlow", "item": "https://eventflowsales.com/" },
+        { "@type": "ListItem", "position": 2, "name": "How it works", "item": "https://eventflowsales.com/how-it-works" }
+      ]
+    }
+    </script>
+
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Y5L9CGEL9S"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Y5L9CGEL9S');
+    </script>
+
+    <script>document.documentElement.classList.add('js')</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/site/site.css">
+    <style>
+        /* INTEGRATIONS_NOTHING_NEW_V1 pieces, reused on the How it works page. */
+        .ig-kicker { font-size: 0.95rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+        .board > .ig-route { grid-column: 1 / -1; min-height: 0; }
+        .ig-route > h2 { max-width: none; }
+        .ig-steps { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap); counter-reset: igstep; }
+        .ig-steps li { counter-increment: igstep; border-top: 3px solid var(--accent); padding-top: 14px; }
+        .ig-steps li::before { content: counter(igstep); display: inline-grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 700; margin-bottom: 12px; }
+        .ig-steps b { display: block; font-size: 1.12rem; line-height: 1.25; margin-bottom: 6px; }
+        .ig-steps span { display: block; line-height: 1.45; }
+        ul.ig-list { margin: 0; padding-left: 1.15em; display: grid; gap: 8px; max-width: 52ch; list-style: disc; }
+        .ig-list li { line-height: 1.45; }
+        .board > .ig-also { grid-column: 1 / -1; min-height: 0; }
+        .ig-rows { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap); }
+        .ig-rows li { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid currentColor; padding-top: 12px; }
+        .ig-rows b { font-size: 1.08rem; }
+        .ig-rows em { font-style: normal; font-weight: 500; margin-top: auto; padding-top: 6px; }
+        @media (max-width: 1100px) {
+            .ig-steps, .ig-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 600px) {
+            .ig-steps, .ig-rows { grid-template-columns: 1fr; }
+        }
+        /* HOW_IT_WORKS_PAGE_V1: the step tiles, the time stamps and the questions. */
+        .board > .hw-full { grid-column: 1 / -1; min-height: 0; }
+        .hw-when { display: inline-block; font-size: 0.95rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.8; margin-bottom: 2px; }
+        .board > .tile.hw-step h2 { font-size: clamp(1.45rem, 1.05rem + 1.1vw, 2.05rem); line-height: 1.15; letter-spacing: -0.01em; max-width: none; display: flex; align-items: center; gap: 12px; }
+        .board > .tile.hw-pic { justify-content: center; }
+        .board > .tile.hw-pic [data-ui].frag { margin-top: 0; min-height: 0; }
+        .hw-step .hw-num { flex: none; display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--accent); color: #fff; font-size: 0.8em; font-weight: 700; }
+        .tile--accent .hw-num, .tile--brandy .hw-num { background: var(--paper); color: var(--ink); }
+        .hw-fine { font-size: var(--step-small); line-height: 1.45; opacity: 0.8; max-width: 70ch; }
+        .hw-qs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px var(--gap); margin: 0; }
+        .hw-qs dt { font-weight: 700; font-size: 1.08rem; line-height: 1.3; margin-bottom: 6px; }
+        .hw-qs dd { margin: 0; line-height: 1.45; }
+        @media (max-width: 800px) {
+            .hw-qs { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main" class="skip-link">Skip to main content</a>
+
+    <div class="page">
+        <!-- ==================== TOP ROW (same as the home page) ==================== -->
+        <header class="top" role="banner">
+            <a class="tile top-logo" href="/" aria-label="EventFlow home"><img src="/assets/home/mark.png" width="160" height="160" alt=""></a>
+            <nav class="tile top-links" aria-label="Main navigation">
+                <ul>
+                    <li><a href="/#demo">Demo</a></li>
+                    <li><a href="/#features">Features</a></li>
+                    <li><a href="/pricing">Pricing</a></li>
+                    <li><a href="/#faq">Questions</a></li>
+                </ul>
+            </nav>
+            <div class="tile top-menu">
+                <button type="button" id="menuToggle" aria-expanded="false" aria-controls="menuSheet">Menu</button>
+            </div>
+            <div class="tile top-action"><a class="btn" href="/#contact" data-demo-trigger>Book a demo</a></div>
+            <nav class="menu-sheet" id="menuSheet" hidden aria-label="Main navigation (phone)">
+                <a href="/#demo">Demo</a>
+                <a href="/#features">Features</a>
+                <a href="/pricing">Pricing</a>
+                <a href="/#faq">Questions</a>
+                <a href="/about">About</a>
+            </nav>
+        </header>
+
+        <main id="main">
+        <!-- ==================== PAGE HEAD ==================== -->
+        <section class="phead phead--photo" aria-labelledby="page-title">
+            <div class="tile phead-title">
+                <p class="ig-kicker">How it works</p>
+                <h1 id="page-title"><span>One inquiry, start to finish</span></h1>
+            </div>
+            <div class="tile tile--brandy phead-side">
+                <p class="lead rise" style="--d:260ms">Follow one sample inquiry from the guest's first email to a booking that is ready to sign: what the guest receives, what lands in Tripleseat, and when your events manager takes over.</p>
+            </div>
+            <figure class="tile photo phead-pic shutter">
+                <img src="/assets/home/giuseppe-grill-leblon-private-dining-room-rio.jpg" width="1280" height="853" fetchpriority="high" decoding="async" alt="A private dining room set for a large party, with a long wooden table, wine glasses at every place and a wall of wine bottles.">
+            </figure>
+        </section>
+
+        <!-- ==================== THE BOARD ==================== -->
+        <section class="board" aria-label="One sample inquiry, step by step">
+            <article class="tile tile--paper ig-route">
+                <h2>The sample at a glance</h2>
+                <ol class="ig-steps">
+                    <li><b>Friday, 7:42 PM</b><span>Dana asks about a rehearsal dinner for 24, during a full Friday service.</span></li>
+                    <li><b>Friday, 7:43 PM</b><span>A full answer goes out from the venue's own address.</span></li>
+                    <li><b>Saturday, 10:06 AM</b><span>Dana says yes, and March 13 is held in Tripleseat.</span></li>
+                    <li><b>Monday</b><span>Dana picks her menu, and asks for a tour.</span></li>
+                    <li><b>Wednesday</b><span>Morgan, the events manager, has a booking ready to sign.</span></li>
+                </ol>
+                <p class="hw-fine">A sample, with a made-up venue (The Harborview), guest and events manager. In a real setup the rooms, menus, minimums and open dates come from your own venue facts and your calendar.</p>
+            </article>
+
+            <article class="tile tile--paper tile--wide hw-step">
+                <p class="hw-when">Friday, 7:42 PM</p>
+                <h2><span class="hw-num">1</span>The inquiry arrives</h2>
+                <p>Every table is full when Dana's email lands in the events inbox. It arrives where it always does: your events inbox, or the web form on your Tripleseat page. Nothing changes for the guest.</p>
+            </article>
+            <article class="tile tile--paper tile--wide tile--frag hw-pic">
+                <div class="frag" data-ui role="img" aria-label="The events inbox: Dana Kowalski asks about a private room for a rehearsal dinner for 24 on Saturday, March 13.">
+                    <div class="frag-head"><b>Events inbox</b><span>events@theharborview.com</span></div>
+                    <div class="frag-body msgs">
+                        <div class="msg msg-in"><div class="msg-head"><b>Dana Kowalski</b><time>Fri 7:42 PM</time></div><p>Hi! We're hoping to host our rehearsal dinner on Saturday, March 13, for 24 guests. Do you have a private room, and what are the menu options?</p></div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="tile tile--paper tile--wide tile--frag hw-pic">
+                <div class="frag" data-ui role="img" aria-label="The reply from the venue's own address at 7:43 PM: March 13 is open for the private Harbor Room, the two group menus, and an offer to hold the date for a week.">
+                    <div class="frag-head"><b>Events inbox</b><span>events@theharborview.com</span></div>
+                    <div class="frag-body msgs">
+                        <div class="msg msg-out"><div class="msg-head"><b>The Harborview Events Team</b><time>Fri 7:43 PM</time></div><p>Hi Dana, congratulations, and thank you for thinking of us! Saturday, March 13 is open for our Harbor Room, which is fully private and seats up to 28, so your 24 guests fit comfortably. Most rehearsal dinners choose one of our group menus: the $65 Family-Style Menu or the $85 Chef's Menu. Would you like me to hold March 13 for you for one week while you decide?</p></div>
+                    </div>
+                </div>
+            </article>
+            <article class="tile tile--accent tile--wide hw-step">
+                <p class="hw-when">Friday, 7:43 PM</p>
+                <h2><span class="hw-num">2</span>A full answer, from your address</h2>
+                <p>Before it writes, EventFlow checks the date against your Tripleseat calendar, and the room, minimums and menus against your own venue facts. The reply goes out from your events address, in the same email thread, signed the way your team signs.</p>
+                <p>From 9 AM to 9 PM Central that takes about a minute; overnight, within about an hour.</p>
+            </article>
+
+            <article class="tile tile--paper tile--wide hw-step">
+                <p class="hw-when">Saturday, 10:06 AM</p>
+                <h2><span class="hw-num">3</span>Dana says yes, and the date is held</h2>
+                <p>EventFlow places a courtesy hold in Tripleseat as a tentative event, for as long as your venue's own rules allow. It reminds Dana before the hold runs out, and releases it on its own if she goes quiet.</p>
+                <p>The lead note in Tripleseat is updated too, so your events manager can open the lead and see where it stands at a glance.</p>
+            </article>
+            <article class="tile tile--paper tile--frag hw-pic">
+                <div class="frag" data-ui role="img" aria-label="The courtesy hold in Tripleseat: Harbor Room, Saturday, March 13, 2027, placed October 17, a reminder on October 22, released October 24 unless Dana books.">
+                    <div class="frag-head"><b>Courtesy hold</b><span class="tag tag--warm">Tentative</span></div>
+                    <dl class="kv">
+                        <dt>Guest</dt><dd>Dana Kowalski, 24 guests</dd>
+                        <dt>Room and date</dt><dd>Harbor Room, Sat, Mar 13, 2027</dd>
+                        <dt>Placed</dt><dd>Sat, Oct 17, 10:06 AM</dd>
+                        <dt>Reminder</dt><dd>Thu, Oct 22, 4:06 PM</dd>
+                        <dt>Releases</dt><dd>Sat, Oct 24, unless Dana books</dd>
+                    </dl>
+                </div>
+            </article>
+            <article class="tile tile--paper tile--frag hw-pic">
+                <div class="frag" data-ui role="img" aria-label="The Tripleseat lead note: nothing needed right now, the ball is with Dana, and the hold is on.">
+                    <div class="frag-head"><b>Tripleseat lead note</b><span>Updated Oct 17, 10:06 AM</span></div>
+                    <p class="note-own">Nothing needed right now. The ball is with Dana.</p>
+                    <div class="progress"><span class="done">Inquiry</span><span class="on">Hold</span><span>Menu selection</span><span>Ready to book</span></div>
+                    <div class="frag-body">Dana Kowalski, rehearsal dinner for 24 on Saturday, March 13. We sent the Harbor Room details and both group menus. Holding March 13 until October 24.</div>
+                </div>
+            </article>
+
+            <article class="tile tile--brandy hw-step">
+                <p class="hw-when">If Dana had gone quiet</p>
+                <h2>Friendly check-ins</h2>
+                <p>EventFlow checks in on day 3, 7 and 14, and stops the moment the guest replies, books or declines.</p>
+            </article>
+            <article class="tile tile--paper tile--wide hw-step">
+                <p class="hw-when">Monday</p>
+                <h2><span class="hw-num">4</span>Dana picks her menu</h2>
+                <p>Dana chooses the $85 Chef's Menu on a simple menu page. Her choice and a BEO draft land as a note on the Tripleseat event, ready for your team to finish.</p>
+            </article>
+            <article class="tile tile--paper tile--frag hw-pic">
+                <div class="frag" data-ui role="img" aria-label="Dana's menu choice: the 85 dollar Chef's Menu for 24 guests, 2,040 dollars of food and beverage, above the 2,000 dollar minimum.">
+                    <div class="frag-head"><b>Menu selection</b><span>Mon, Oct 19</span></div>
+                    <dl class="kv">
+                        <dt>Menu chosen</dt><dd>$85 Chef's Menu</dd>
+                        <dt>Guests</dt><dd>24</dd>
+                        <dt>Food and beverage</dt><dd>$2,040</dd>
+                        <dt>Minimum</dt><dd>$2,000, met</dd>
+                    </dl>
+                </div>
+            </article>
+
+            <article class="tile tile--paper tile--frag hw-pic">
+                <div class="frag" data-ui role="img" aria-label="The handoff: Dana is handed to Morgan by name, Morgan is copied on the thread and told why, and EventFlow stops emailing Dana.">
+                    <div class="frag-head"><b>Dana Kowalski</b><span class="tag tag--ink">Handed to Morgan</span></div>
+                    <dl class="kv">
+                        <dt>Why</dt><dd>Dana wants a tour</dd>
+                        <dt>Morgan</dt><dd>Copied on the thread, by name</dd>
+                        <dt>EventFlow</dt><dd>Stops emailing Dana</dd>
+                    </dl>
+                </div>
+            </article>
+            <article class="tile tile--accent tile--wide hw-step">
+                <p class="hw-when">Monday, a little later</p>
+                <h2><span class="hw-num">5</span>A person takes over</h2>
+                <p>Dana asks to see the room first. A tour is for a person, so EventFlow hands Dana to Morgan by name, copies Morgan on the thread, says why, and stops emailing Dana. Morgan has it from here.</p>
+                <p>Big groups, tours, discounts and anything unusual go to your events manager the same way, on your rules.</p>
+            </article>
+            <article class="tile tile--brandy hw-step">
+                <p class="hw-when">Wednesday</p>
+                <h2><span class="hw-num">6</span>Ready to sign</h2>
+                <p>Morgan gives the tour and sends the agreement. Contracts, deposits and the final BEO stay with your team in Tripleseat, as today.</p>
+            </article>
+
+            <article class="tile tile--paper hw-full">
+                <h2>Questions about the sample</h2>
+                <dl class="hw-qs">
+                    <div><dt>Is Dana a real guest?</dt><dd>No. The Harborview, Dana and Morgan are made up for this sample. In a real setup the answers come from your own venue facts and your calendar.</dd></div>
+                    <div><dt>Which plan is this?</dt><dd>The whole sample is the Autopilot plan, $349 a month. On Copilot, $199 a month, EventFlow answers every inquiry with your manager copied on every reply; the holds, lead notes, check-ins and menu page are Autopilot. <a class="link" href="/pricing">Full pricing</a>.</dd></div>
+                    <div><dt>Do I need Tripleseat?</dt><dd>The calendar check, holds and lead notes in this sample use Tripleseat. <a class="link" href="/integrations/tripleseat">More on EventFlow and Tripleseat</a>.</dd></div>
+                    <div><dt>Who sets it up?</dt><dd>We do it with you. Your IT team approves the email connection once, we build your venue facts together, and we supervise the first week of replies.</dd></div>
+                </dl>
+            </article>
+        </section>
+
+        <!-- ==================== THE CLOSE (the home page's action tile) ==================== -->
+        <section class="cta" aria-labelledby="cta-title">
+            <figure class="tile photo cta-l">
+                <img src="/assets/home/main-dining-room-set-for-a-banquet.jpg" width="1280" height="776" loading="lazy" decoding="async" alt="An archival photograph of a club dining room set for a banquet, with long tables of food and stacked plates.">
+            </figure>
+            <div class="tile tile--accent cta-c">
+                <h2 class="head" id="cta-title">Let's look at your inbox</h2>
+                <p>Tell us how inquiries reach you today, and we'll walk you through what EventFlow would have sent back. We do the setup with you, and agree the go-live date together.</p>
+                <a class="btn" href="/#contact" data-demo-trigger>Book a demo</a>
+            </div>
+            <div class="tile tile--brandy cta-r" aria-hidden="true"></div>
+        </section>
+        </main>
+
+        <!-- ==================== FOOTER: the wordmark as a rising bar chart ==================== -->
+        <footer class="foot" role="contentinfo">
+            <div class="blocks" aria-label="EventFlow, drawn as a bar chart that rises from left to right" role="img">
+                <div class="b-row" aria-hidden="true"><span style="height:38%">E</span><span style="height:42%">V</span><span style="height:48%">E</span><span style="height:55%">N</span><span style="height:63%">T</span></div><div class="b-row" aria-hidden="true"><span style="height:72%">F</span><span style="height:82%">L</span><span style="height:91%">O</span><span style="height:100%">W</span></div>
+            </div>
+            <div class="foot-grid">
+                <div class="foot-col">
+                    <h2>Product</h2>
+                    <a href="/#features">Features</a>
+                    <a href="/pricing">Pricing</a>
+                    <a href="/integrations">Integrations</a>
+                    <a href="/changelog">Changelog</a>
+                </div>
+                <div class="foot-col">
+                    <h2>Company</h2>
+                    <a href="/about">About</a>
+                    <a href="/blog">Blog</a>
+                    <a href="/careers">Careers</a>
+                    <a href="/demo-request">Request a demo</a>
+                    <a href="/#contact">Contact</a>
+                </div>
+                <div class="foot-col">
+                    <h2>Resources</h2>
+                    <a href="/documentation">Documentation</a>
+                    <a href="/help">Help Center</a>
+                    <a href="/promises">Our Promises</a>
+                    <a href="/developers">Developers</a>
+                </div>
+                <div class="foot-col">
+                    <h2>Legal</h2>
+                    <a href="/privacy">Privacy Policy</a>
+                    <a href="/terms">Terms of Service</a>
+                </div>
+                <div class="foot-contact">
+                    <p>Questions? Email <a class="link" href="mailto:sales@eventflowsales.com">sales@eventflowsales.com</a></p>
+                    <p class="footer-social"><!-- SITE_SOCIAL_LINKS_V1 -->Follow us on <a class="link" href="https://www.linkedin.com/company/eventflowsales/" target="_blank" rel="noopener">LinkedIn</a>, <a class="link" href="https://www.instagram.com/eventflowsales/" target="_blank" rel="noopener">Instagram</a> and <a class="link" href="https://www.tiktok.com/@eventflowsales" target="_blank" rel="noopener">TikTok</a>.</p>
+                </div>
+                <p class="credits">Pictures: <a href="https://commons.wikimedia.org/wiki/File:Giuseppe_Grill_Leblon_Private_Dining_Room_Rio_de_Janeiro.jpg">"Giuseppe Grill Leblon Private Dining Room Rio de Janeiro"</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Main_Dining_Room_Set_for_a_Banquet_at_the_Minneapolis_Athletic_Club_-_DPLA_-_908797a753aee756f9a4ea92ae17f4e0.jpg">"Main Dining Room Set for a Banquet at the Minneapolis Athletic Club"</a>, public domain. All via Wikimedia Commons, shown in black and white.</p>
+            </div>
+            <div class="foot-last">
+                <span>&copy; 2026 EventFlow. Smarter Bookings. Fuller Rooms.</span>
+                <a class="btn" href="/#contact" data-demo-trigger>Book a demo</a>
+            </div>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" integrity="sha384-XmJ9SoHtVOHoQUcKvFAzVXwdkKo1Ie3bhmSoIAkcdsHGaIrVJIkmozyq0FJeb/Ly" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" integrity="sha384-wl5TeDVvOWt30Pbf8aSo2ZrzsOjddu3avOBvHe+p+OhJt9gP6w9YXmDkN5DK2/dF" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/SplitText.min.js" integrity="sha384-SWJ0lLVRoipvHh59xj0pL7uC7Ih51F+5smaFtrG+2nr+TlDZU5SYJHmxfolbeNTr" crossorigin="anonymous"></script>
+    <script src="/assets/site/site.js"></script>
+    <script src="/assets/demo-modal.js" defer></script>
+</body>
+</html>

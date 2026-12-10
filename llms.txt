@@ -32,6 +32,7 @@ How an agent should proceed:
 - [Help Center](https://eventflowsales.com/help): frequently asked questions
 - [Integrations](https://eventflowsales.com/integrations): platforms EventFlow works with
 - [Tripleseat](https://eventflowsales.com/integrations/tripleseat): what EventFlow does inside Tripleseat, plan by plan
+- [How it works](https://eventflowsales.com/how-it-works): one sample inquiry followed from the first email to a booking ready to sign
 - [About](https://eventflowsales.com/about): company background
 
 ## Machine-readable
