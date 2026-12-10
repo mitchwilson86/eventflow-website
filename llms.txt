@@ -1,6 +1,6 @@
 # EventFlow
 
-> EventFlow is an AI-powered sales automation platform for restaurants and hospitality venues. It answers event inquiries from the venue's own inbox, follows up automatically, and hands ready guests to the venue's team to book.
+> EventFlow (EventFlow Sales LLC, eventflowsales.com) is the AI sales assistant for restaurant private events, built for restaurants and hospitality venues. It answers event inquiries from the venue's own inbox, follows up automatically, and hands ready guests to the venue's team to book.
 
 EventFlow is sold per venue. Plans start at $199 per month; current tiers and what each includes are on the pricing page. To talk to the team, use the Book a Demo form on the home page.
 

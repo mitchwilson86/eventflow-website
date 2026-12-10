@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EventFlow | AI replies for restaurant private-event inquiries</title>
+    <title>AI Sales Assistant for Restaurants &amp; Private Events | EventFlow</title>
     <!-- Favicon -->
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" href="/favicon.png" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <meta name="description" content="EventFlow answers your restaurant's private-event inquiries from your own inbox, in about a minute during the day. It follows up, holds dates in Tripleseat, and hands big groups to your events manager.">
+    <meta name="description" content="The AI sales assistant for restaurant private events. Replies from your own inbox, checks Tripleseat, sends menus, follows up, and hands big groups to your team.">
     <meta name="keywords" content="restaurant event sales, AI sales automation, private event booking, hospitality AI, event inquiry management, Tripleseat">
 
     <!-- Open Graph -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="EventFlow | AI replies for restaurant private-event inquiries">
-    <meta property="og:description" content="Answers every private-event inquiry from your own inbox, in about a minute during the day. Follows up, holds dates in Tripleseat, and hands big groups to your events manager.">
+    <meta property="og:title" content="AI Sales Assistant for Restaurants &amp; Private Events | EventFlow">
+    <meta property="og:description" content="The AI sales assistant for restaurant private events. Replies from your own inbox, checks Tripleseat, sends menus, follows up, and hands big groups to your team.">
     <meta property="og:url" content="https://eventflowsales.com">
     <meta property="og:image" content="https://eventflowsales.com/assets/site/share.png">
     <meta property="og:image:width" content="1200">
@@ -25,8 +25,8 @@
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://eventflowsales.com/assets/site/share.png">
-    <meta name="twitter:title" content="EventFlow | AI replies for restaurant private-event inquiries">
-    <meta name="twitter:description" content="Answers every private-event inquiry from your own inbox, in about a minute during the day. Follows up, holds dates in Tripleseat, and hands big groups to your events manager.">
+    <meta name="twitter:title" content="AI Sales Assistant for Restaurants &amp; Private Events | EventFlow">
+    <meta name="twitter:description" content="The AI sales assistant for restaurant private events. Replies from your own inbox, checks Tripleseat, sends menus, follows up, and hands big groups to your team.">
 
     <!-- Canonical -->
     <link rel="canonical" href="https://eventflowsales.com">
@@ -65,9 +65,20 @@
       "@context": "https://schema.org",
       "@graph": [
         {
+          "@type": "WebSite",
+          "@id": "https://eventflowsales.com/#website",
+          "url": "https://eventflowsales.com/",
+          "name": "EventFlow",
+          "alternateName": "EventFlow Sales",
+          "description": "The AI sales assistant for restaurant private events.",
+          "publisher": { "@id": "https://eventflowsales.com/#organization" }
+        },
+        {
           "@type": "Organization",
           "@id": "https://eventflowsales.com/#organization",
           "name": "EventFlow",
+          "alternateName": "EventFlow Sales",
+          "legalName": "EventFlow Sales LLC",
           "url": "https://eventflowsales.com/",
           "logo": {
             "@type": "ImageObject",
@@ -272,6 +283,11 @@
         .hero-slogan { font-size: var(--step-lead); font-weight: 500; line-height: 1.2; padding-left: 0.3em; }
         .hero-name h1 { font-size: var(--step-display); line-height: 0.88; letter-spacing: -0.03em; white-space: nowrap; }
         .hero-name h1 .line, .hero-name h1 .line > span { display: block; }
+        /* SEO_QUICK_WINS_V1 (2026-12-09): what EventFlow is, inside the H1, under the name. */
+        .hero-name h1 .hero-kicker { display: block; margin-top: 18px; font-size: var(--step-lead); font-weight: 500; line-height: 1.2; letter-spacing: 0; white-space: normal; padding-left: 0.3em; }
+        /* The slogan steps down under the kicker (option C, Mitchell 2026-12-09). */
+        .hero-name { gap: 6px; }
+        .hero-name .hero-slogan { color: var(--muted-light); font-size: 1.05rem; }
         .hero-inbox { padding: 0; background: var(--accent); }
         .hero-photo { grid-column: 1; grid-row: 2; }
         .hero-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
@@ -696,7 +712,7 @@
         <!-- ==================== HERO ==================== -->
         <section class="hero" id="home" aria-label="EventFlow">
             <div class="tile hero-name">
-                <h1><span class="line"><span style="--i:0">EventFlow</span></span></h1>
+                <h1><span class="line"><span style="--i:0">EventFlow</span></span><span class="hero-kicker rise" style="--d:300ms">The AI sales assistant for restaurant private events</span></h1>
                 <p class="hero-slogan rise" style="--d:380ms">Smarter Bookings. Fuller Rooms.</p>
             </div>
 

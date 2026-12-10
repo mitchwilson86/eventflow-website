@@ -1,3 +1,6 @@
+# SEO_QUICK_WINS_V1 (2026-12-09): every search and AI crawler is allowed on purpose,
+# including training crawlers (GPTBot, ClaudeBot, Google-Extended). The public pages are
+# marketing; only the signed-in pages below are kept out.
 User-agent: *
 Allow: /
 
