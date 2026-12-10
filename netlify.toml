@@ -65,6 +65,18 @@
   to = "/pricing.html"
   status = 200
 
+# TRIPLESEAT_PAGE_V1 (2026-12-10): /integrations stays integrations.html even though an
+# integrations/ folder now exists; the Tripleseat page lives at integrations/tripleseat.html.
+[[redirects]]
+  from = "/integrations"
+  to = "/integrations.html"
+  status = 200
+
+[[redirects]]
+  from = "/integrations/tripleseat"
+  to = "/integrations/tripleseat.html"
+  status = 200
+
 # SERVICE_PROMISES_V1 (2026-10-20)
 [[redirects]]
   from = "/promises"

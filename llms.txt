@@ -31,6 +31,7 @@ How an agent should proceed:
 - [Developer Resources](https://eventflowsales.com/developers): OpenAPI spec, this file, and machine-readable endpoints
 - [Help Center](https://eventflowsales.com/help): frequently asked questions
 - [Integrations](https://eventflowsales.com/integrations): platforms EventFlow works with
+- [Tripleseat](https://eventflowsales.com/integrations/tripleseat): what EventFlow does inside Tripleseat, plan by plan
 - [About](https://eventflowsales.com/about): company background
 
 ## Machine-readable
