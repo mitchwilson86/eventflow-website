@@ -83,6 +83,12 @@
   to = "/how-it-works.html"
   status = 200
 
+# PRIVATE_DINING_PAGE_V1 (2026-12-10)
+[[redirects]]
+  from = "/private-dining"
+  to = "/private-dining.html"
+  status = 200
+
 # SERVICE_PROMISES_V1 (2026-10-20)
 [[redirects]]
   from = "/promises"

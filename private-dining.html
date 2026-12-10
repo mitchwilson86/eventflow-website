@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Sales Assistant for Private Dining Inquiries | EventFlow</title>
+    <!-- Favicon -->
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" href="/favicon.png" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="description" content="EventFlow answers private dining and group inquiries from your own inbox, using your rooms, menus and minimums, and hands big groups to your events manager.">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="AI Sales Assistant for Private Dining Inquiries | EventFlow">
+    <meta property="og:description" content="EventFlow answers private dining and group inquiries from your own inbox, using your rooms, menus and minimums, and hands big groups to your events manager.">
+    <meta property="og:url" content="https://eventflowsales.com/private-dining">
+    <meta property="og:image" content="https://eventflowsales.com/assets/site/share.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="EventFlow: private-event inquiries, answered in about a minute, from your own inbox and inside Tripleseat.">
+    <meta property="og:site_name" content="EventFlow">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://eventflowsales.com/assets/site/share.png">
+    <meta name="twitter:title" content="AI Sales Assistant for Private Dining Inquiries | EventFlow">
+    <meta name="twitter:description" content="EventFlow answers private dining and group inquiries from your own inbox, using your rooms, menus and minimums, and hands big groups to your events manager.">
+
+    <link rel="canonical" href="https://eventflowsales.com/private-dining">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "EventFlow", "item": "https://eventflowsales.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Private dining", "item": "https://eventflowsales.com/private-dining" }
+      ]
+    }
+    </script>
+
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Y5L9CGEL9S"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Y5L9CGEL9S');
+    </script>
+
+    <script>document.documentElement.classList.add('js')</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/site/site.css">
+    <style>
+        /* INTEGRATIONS_NOTHING_NEW_V1 pieces, reused on the private dining page. */
+        .ig-kicker { font-size: 0.95rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+        .board > .ig-route { grid-column: 1 / -1; min-height: 0; }
+        .ig-route > h2 { max-width: none; }
+        .ig-steps { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap); counter-reset: igstep; }
+        .ig-steps li { counter-increment: igstep; border-top: 3px solid var(--accent); padding-top: 14px; }
+        .ig-steps li::before { content: counter(igstep); display: inline-grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 700; margin-bottom: 12px; }
+        .ig-steps b { display: block; font-size: 1.12rem; line-height: 1.25; margin-bottom: 6px; }
+        .ig-steps span { display: block; line-height: 1.45; }
+        ul.ig-list { margin: 0; padding-left: 1.15em; display: grid; gap: 8px; max-width: 52ch; list-style: disc; }
+        .ig-list li { line-height: 1.45; }
+        .board > .ig-also { grid-column: 1 / -1; min-height: 0; }
+        .ig-rows { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap); }
+        .ig-rows li { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid currentColor; padding-top: 12px; }
+        .ig-rows b { font-size: 1.08rem; }
+        .ig-rows em { font-style: normal; font-weight: 500; margin-top: auto; padding-top: 6px; }
+        @media (max-width: 1100px) {
+            .ig-steps, .ig-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 600px) {
+            .ig-steps, .ig-rows { grid-template-columns: 1fr; }
+        }
+        /* PRIVATE_DINING_PAGE_V1: full-width tiles, the party-size rows, fine print and questions. */
+        .board > .pd-full { grid-column: 1 / -1; min-height: 0; }
+        .pd-full > h2 { max-width: none; }
+        .pd-sizes { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap); }
+        .pd-sizes li { border-top: 3px solid var(--accent); padding-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+        .pd-sizes b { font-size: 1.35rem; line-height: 1.15; }
+        .pd-sizes span { line-height: 1.45; }
+        .pd-sizes em { font-style: normal; font-weight: 600; font-size: 0.92rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); margin-top: auto; padding-top: 6px; }
+        .board > .tile.pd-pic { justify-content: center; }
+        .board > .tile.pd-pic [data-ui].frag { margin-top: 0; min-height: 0; }
+        .pd-fine { font-size: var(--step-small); line-height: 1.45; opacity: 0.8; max-width: 70ch; }
+        .pd-qs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px var(--gap); margin: 0; }
+        .pd-qs dt { font-weight: 700; font-size: 1.08rem; line-height: 1.3; margin-bottom: 6px; }
+        .pd-qs dd { margin: 0; line-height: 1.45; }
+        @media (max-width: 1100px) {
+            .pd-sizes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 800px) {
+            .pd-sizes, .pd-qs { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main" class="skip-link">Skip to main content</a>
+
+    <div class="page">
+        <!-- ==================== TOP ROW (same as the home page) ==================== -->
+        <header class="top" role="banner">
+            <a class="tile top-logo" href="/" aria-label="EventFlow home"><img src="/assets/home/mark.png" width="160" height="160" alt=""></a>
+            <nav class="tile top-links" aria-label="Main navigation">
+                <ul>
+                    <li><a href="/#demo">Demo</a></li>
+                    <li><a href="/#features">Features</a></li>
+                    <li><a href="/pricing">Pricing</a></li>
+                    <li><a href="/#faq">Questions</a></li>
+                </ul>
+            </nav>
+            <div class="tile top-menu">
+                <button type="button" id="menuToggle" aria-expanded="false" aria-controls="menuSheet">Menu</button>
+            </div>
+            <div class="tile top-action"><a class="btn" href="/#contact" data-demo-trigger>Book a demo</a></div>
+            <nav class="menu-sheet" id="menuSheet" hidden aria-label="Main navigation (phone)">
+                <a href="/#demo">Demo</a>
+                <a href="/#features">Features</a>
+                <a href="/pricing">Pricing</a>
+                <a href="/#faq">Questions</a>
+                <a href="/about">About</a>
+            </nav>
+        </header>
+
+        <main id="main">
+        <!-- ==================== PAGE HEAD ==================== -->
+        <section class="phead phead--photo" aria-labelledby="page-title">
+            <div class="tile phead-title">
+                <p class="ig-kicker">Private dining</p>
+                <h1 id="page-title"><span>Every group inquiry, answered well</span></h1>
+            </div>
+            <div class="tile tile--brandy phead-side">
+                <p class="lead rise" style="--d:260ms">EventFlow answers your private dining and group inquiries from your own events inbox, using your own rooms, menus and minimums, and hands the guest to your events manager when a person should take over.</p>
+            </div>
+            <figure class="tile photo phead-pic shutter">
+                <img src="/assets/home/monet-private-dining-room-dalat-palace-hotel.jpg" width="1280" height="800" fetchpriority="high" decoding="async" alt="A small private dining room with an oval table laid for ten: white cloth, candles, crystal glasses and paintings on easels.">
+            </figure>
+        </section>
+
+        <!-- ==================== THE BOARD ==================== -->
+        <section class="board" aria-label="What EventFlow does with private dining inquiries">
+            <article class="tile tile--paper tile--wide">
+                <h2>Time back for your events team</h2>
+                <p>A good answer to a group inquiry takes real care: the date, the right room for the party, the menus, the minimum, then a friendly follow-up. Strong events teams already do this well. The hard part is time, because inquiries arrive during service, on days off and late at night.</p>
+                <p>EventFlow takes the first replies and the follow-ups, so your events manager and sales team spend their time with guests who are ready to book, and with the team on the floor.</p>
+            </article>
+            <article class="tile tile--brandy tile--wide tile--frag">
+                <h2>Answers from your own facts</h2>
+                <p>Your rooms, minimums, group menus and policies become venue facts your team manages from the dashboard. EventFlow answers only from them, and hands off what they do not cover.</p>
+                <div class="frag" data-ui role="img" aria-label="The venue facts the assistant answers from: the private room's size, the minimums, the group menus, the online booking limit and the corkage fee.">
+                    <div class="frag-head"><b>Venue facts</b><span>Edited Oct 14 by Morgan</span></div>
+                    <dl class="kv">
+                        <dt>Harbor Room</dt><dd>Private, seats 28, standing 40</dd>
+                        <dt>Minimum</dt><dd>$2,000 Fri and Sat, $1,200 Sun to Thu</dd>
+                        <dt>Group menus</dt><dd>$65 Family-Style, $85 Chef's Menu</dd>
+                        <dt>Online booking</dt><dd>Parties up to 8</dd>
+                        <dt>Corkage</dt><dd>$35 a bottle</dd>
+                    </dl>
+                </div>
+            </article>
+
+            <article class="tile tile--paper pd-full">
+                <h2>The right answer for every party size</h2>
+                <ul class="pd-sizes">
+                    <li><b>Up to 8 guests</b><span>Small enough to book online, so the guest gets your reservations link.</span><em>Reservations</em></li>
+                    <li><b>9 to 11</b><span>Too big to book online. Handed to your events manager by name, copied on the thread.</span><em>Your team</em></li>
+                    <li><b>12 to 16</b><span>Offered the private room or a table in the main dining room, and the guest chooses.</span><em>EventFlow</em></li>
+                    <li><b>17 to 28</b><span>The private room, both group menus and an offer to hold the date.</span><em>EventFlow</em></li>
+                    <li><b>Over 28</b><span>Above this venue's limit for the assistant. Handed to your events manager.</span><em>Your team</em></li>
+                </ul>
+                <p class="pd-fine">A sample, using the rules of a made-up venue (The Harborview). Your own rooms, party sizes and limits decide what EventFlow answers and what it hands to your team.</p>
+            </article>
+
+            <article class="tile tile--accent">
+                <h2>Minimums, explained plainly</h2>
+                <p>EventFlow explains your food and beverage minimum for the day the guest wants, and never promises a price it cannot give. Discount requests go to your events manager.</p>
+            </article>
+            <article class="tile tile--paper tile--wide">
+                <h2>Menus, picked online</h2>
+                <p>On Autopilot, the guest picks a group menu on a simple menu page. The page asks every group about allergies and dietary needs, so that question is asked every time, and the choice lands with a BEO draft as a note on the Tripleseat event.</p>
+            </article>
+            <article class="tile tile--paper tile--frag pd-pic">
+                <div class="frag" data-ui role="img" aria-label="A sample menu choice: the 85 dollar Chef's Menu for 24 guests, 2,040 dollars of food and beverage, above the 2,000 dollar minimum.">
+                    <div class="frag-head"><b>Menu selection</b><span>Sample</span></div>
+                    <dl class="kv">
+                        <dt>Menu chosen</dt><dd>$85 Chef's Menu</dd>
+                        <dt>Guests</dt><dd>24</dd>
+                        <dt>Food and beverage</dt><dd>$2,040</dd>
+                        <dt>Minimum</dt><dd>$2,000, met</dd>
+                    </dl>
+                </div>
+            </article>
+
+            <article class="tile tile--paper tile--wide">
+                <h2>Follow-ups that know when to stop</h2>
+                <p>When a guest goes quiet, EventFlow checks in on day 3, 7 and 14, and stops the moment they reply, book or decline. A held date is released on its own if the guest does not come back.</p>
+            </article>
+            <article class="tile tile--brandy tile--wide">
+                <h2>A person takes over at the right moment</h2>
+                <p>Tours, discounts, big groups and anything unusual go to your events manager by name. They are copied on the thread and told why, and EventFlow stops emailing that guest. You set the rules.</p>
+            </article>
+
+            <article class="tile tile--paper tile--wide">
+                <h2>What it does not do</h2>
+                <ul class="ig-list">
+                    <li>It answers email only: your events inbox and the web form on your Tripleseat page. Phone calls stay with your team.</li>
+                    <li>From 9 AM to 9 PM Central a reply takes about a minute; overnight, within about an hour.</li>
+                    <li>Contracts, deposits and the final BEO stay with your team, as today.</li>
+                </ul>
+            </article>
+            <article class="tile tile--accent tile--wide">
+                <h2>See one inquiry, start to finish</h2>
+                <p>Follow a sample rehearsal dinner for 24 from the guest's first email to a booking that is ready to sign.</p>
+                <p><a class="link" href="/how-it-works">How it works, step by step</a></p>
+            </article>
+
+            <article class="tile tile--paper pd-full">
+                <h2>Questions about private dining</h2>
+                <dl class="pd-qs">
+                    <div><dt>Do I need Tripleseat?</dt><dd>No. On Copilot, $199 a month, EventFlow answers inquiries in your Outlook or Microsoft 365 events inbox with your manager copied on every reply. Holds, lead notes, check-ins and the menu page come with Autopilot and Tripleseat. <a class="link" href="/integrations/tripleseat">More on EventFlow and Tripleseat</a>.</dd></div>
+                    <div><dt>Which inquiries go to my team?</dt><dd>You decide. Party sizes over your limit, tours, discount requests and anything your venue facts do not cover are handed to your events manager by name.</dd></div>
+                    <div><dt>What does it cost?</dt><dd>Copilot is $199 a month and Autopilot is $349 a month, plus a one-time $750 setup, month to month. <a class="link" href="/pricing">Full pricing</a>.</dd></div>
+                    <div><dt>Who sets it up?</dt><dd>We do it with you. Your IT team approves the email connection once, we build your venue facts together, and we supervise the first week of replies.</dd></div>
+                </dl>
+            </article>
+        </section>
+
+        <!-- ==================== THE CLOSE (the home page's action tile) ==================== -->
+        <section class="cta" aria-labelledby="cta-title">
+            <figure class="tile photo cta-l">
+                <img src="/assets/home/main-dining-room-set-for-a-banquet.jpg" width="1280" height="776" loading="lazy" decoding="async" alt="An archival photograph of a club dining room set for a banquet, with long tables of food and stacked plates.">
+            </figure>
+            <div class="tile tile--accent cta-c">
+                <h2 class="head" id="cta-title">Let's look at your inbox</h2>
+                <p>Tell us how inquiries reach you today, and we'll walk you through what EventFlow would have sent back. We do the setup with you, and agree the go-live date together.</p>
+                <a class="btn" href="/#contact" data-demo-trigger>Book a demo</a>
+            </div>
+            <div class="tile tile--brandy cta-r" aria-hidden="true"></div>
+        </section>
+        </main>
+
+        <!-- ==================== FOOTER: the wordmark as a rising bar chart ==================== -->
+        <footer class="foot" role="contentinfo">
+            <div class="blocks" aria-label="EventFlow, drawn as a bar chart that rises from left to right" role="img">
+                <div class="b-row" aria-hidden="true"><span style="height:38%">E</span><span style="height:42%">V</span><span style="height:48%">E</span><span style="height:55%">N</span><span style="height:63%">T</span></div><div class="b-row" aria-hidden="true"><span style="height:72%">F</span><span style="height:82%">L</span><span style="height:91%">O</span><span style="height:100%">W</span></div>
+            </div>
+            <div class="foot-grid">
+                <div class="foot-col">
+                    <h2>Product</h2>
+                    <a href="/#features">Features</a>
+                    <a href="/pricing">Pricing</a>
+                    <a href="/integrations">Integrations</a>
+                    <a href="/changelog">Changelog</a>
+                </div>
+                <div class="foot-col">
+                    <h2>Company</h2>
+                    <a href="/about">About</a>
+                    <a href="/blog">Blog</a>
+                    <a href="/careers">Careers</a>
+                    <a href="/demo-request">Request a demo</a>
+                    <a href="/#contact">Contact</a>
+                </div>
+                <div class="foot-col">
+                    <h2>Resources</h2>
+                    <a href="/documentation">Documentation</a>
+                    <a href="/help">Help Center</a>
+                    <a href="/promises">Our Promises</a>
+                    <a href="/developers">Developers</a>
+                </div>
+                <div class="foot-col">
+                    <h2>Legal</h2>
+                    <a href="/privacy">Privacy Policy</a>
+                    <a href="/terms">Terms of Service</a>
+                </div>
+                <div class="foot-contact">
+                    <p>Questions? Email <a class="link" href="mailto:sales@eventflowsales.com">sales@eventflowsales.com</a></p>
+                    <p class="footer-social"><!-- SITE_SOCIAL_LINKS_V1 -->Follow us on <a class="link" href="https://www.linkedin.com/company/eventflowsales/" target="_blank" rel="noopener">LinkedIn</a>, <a class="link" href="https://www.instagram.com/eventflowsales/" target="_blank" rel="noopener">Instagram</a> and <a class="link" href="https://www.tiktok.com/@eventflowsales" target="_blank" rel="noopener">TikTok</a>.</p>
+                </div>
+                <p class="credits">Pictures: <a href="https://commons.wikimedia.org/wiki/File:Giuseppe_Grill_Leblon_Private_Dining_Room_Rio_de_Janeiro.jpg">"Giuseppe Grill Leblon Private Dining Room Rio de Janeiro"</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Main_Dining_Room_Set_for_a_Banquet_at_the_Minneapolis_Athletic_Club_-_DPLA_-_908797a753aee756f9a4ea92ae17f4e0.jpg">"Main Dining Room Set for a Banquet at the Minneapolis Athletic Club"</a>, public domain. All via Wikimedia Commons, shown in black and white.</p>
+            </div>
+            <div class="foot-last">
+                <span>&copy; 2026 EventFlow. Smarter Bookings. Fuller Rooms.</span>
+                <a class="btn" href="/#contact" data-demo-trigger>Book a demo</a>
+            </div>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" integrity="sha384-XmJ9SoHtVOHoQUcKvFAzVXwdkKo1Ie3bhmSoIAkcdsHGaIrVJIkmozyq0FJeb/Ly" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" integrity="sha384-wl5TeDVvOWt30Pbf8aSo2ZrzsOjddu3avOBvHe+p+OhJt9gP6w9YXmDkN5DK2/dF" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/SplitText.min.js" integrity="sha384-SWJ0lLVRoipvHh59xj0pL7uC7Ih51F+5smaFtrG+2nr+TlDZU5SYJHmxfolbeNTr" crossorigin="anonymous"></script>
+    <script src="/assets/site/site.js"></script>
+    <script src="/assets/demo-modal.js" defer></script>
+</body>
+</html>
