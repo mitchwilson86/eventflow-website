@@ -74,6 +74,18 @@
     .sb-tile b { font-size: 15px; }
     .sb-play { width: 44px; height: 44px; border-radius: 50%; background: #FF7D00; position: relative; }
     .sb-play::after { content: ''; position: absolute; left: 17px; top: 13px; border-left: 14px solid #001524; border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
+    .sb-reel { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 320px; padding: 0; border: 0; background: #001524; cursor: pointer; font-family: inherit; }
+    .sb-reel img { display: block; max-width: 100%; max-height: 100%; transition: opacity .2s ease; }
+    .sb-reel img.fade { opacity: 0; }
+    .sb-reel-tag { position: absolute; left: 10px; top: 10px; background: #FF7D00; color: #001524; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; }
+    .sb-reel-state { position: absolute; right: 10px; top: 10px; background: rgba(0, 21, 36, .78); color: #FFF8EE; font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 999px; }
+    .sb-reel-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 248, 238, .25); }
+    .sb-reel-bar i { display: block; height: 100%; width: 0; background: #FF7D00; }
+    .sb-reel:focus-visible { outline: 3px solid #FF7D00; outline-offset: 2px; }
+    .sb-reel-note { font-size: 13px; line-height: 1.5; color: #1B2A33; background: #FFF4E3; border-radius: 8px; padding: 8px 10px; margin: 8px 0 0; }
+    .sb-voice { display: block; font-family: inherit; font-size: 13px; font-weight: 600; color: #15616D; background: none; border: 0; padding: 8px 0 0; cursor: pointer; text-decoration: underline; text-align: left; }
+    .sb-voice:disabled { opacity: .5; cursor: default; }
+    @media (prefers-reduced-motion: reduce) { .sb-reel img { transition: none; } }
     .sb-text { font-size: 14px; line-height: 1.55; color: #1B2A33; white-space: pre-wrap; margin: 10px 0 0 0; overflow-wrap: anywhere; }
     .sb-more { font-family: inherit; font-size: 13px; font-weight: 600; color: #15616D; background: none; border: 0; padding: 4px 0 0; cursor: pointer; }
     .sb-swapnote { font-size: 13px; line-height: 1.5; color: #1B2A33; background: #FFF4E3; border-radius: 8px; padding: 8px 10px; margin-top: 8px; max-width: 640px; }
@@ -107,7 +119,7 @@
   <div class="sb-loader" id="loader">Opening the storyboard...</div>
   <div class="sb-error" id="error" style="display:none"></div>
   <div class="sb-grid" id="grid" style="display:none"></div>
-  <p class="sb-foot" id="foot" style="display:none">Approve sends a post to the posting queue for its planned time. Kill removes it. Swap removes it and asks for a different post in that slot (the new one is written for you in about two minutes and shows up here by itself, waiting for your approval; a slot can be swapped twice). You can undo any of them until the post is out. "Edit words" opens the post on its own page.</p>
+  <p class="sb-foot" id="foot" style="display:none">Approve sends a post to the posting queue for its planned time. Kill removes it. Swap removes it and asks for a different post in that slot (the new one is written for you in about two minutes and shows up here by itself, waiting for your approval; a slot can be swapped twice). You can undo any of them until the post is out. "Edit words" opens the post on its own page. A post that goes out as a video shows a silent rough here (its slides, one after another); the finished video with your voice is made after you approve.</p>
 </div>
 
 <script>
@@ -117,7 +129,9 @@
    the link; every decision is a button press that calls decide_social_post (approve / undo) or note_social_post
    (kill / swap: a skip through decide_social_post plus the reason). All rules live in SQL.
    SOCIAL_SWAP_V1: a swap gets a new post written for the slot. get_social_post_note says how far that is and, once it is
-   written, gives the new post's own code, so this page (opened with the old codes) shows the new post in that row. */
+   written, gives the new post's own code, so this page (opened with the old codes) shows the new post in that row.
+   SOCIAL_ROUGH_VIDEO_V1: a post that goes out as a video on a platform shows a silent rough there (its slides played one
+   after another). The voice video is made after approval. social_post_voice switches such a post to pictures and back. */
 var params = new URLSearchParams(window.location.search);
 var tokens = (params.get('ts') || params.get('t') || '').split(/[.,\s]+/).map(function (x) {
   var run = x.match(/[0-9a-f]{16,}/i); return run ? run[0] : '';
@@ -130,6 +144,27 @@ var PILLARS = { proof: 'Proof post', show: 'Show it working', teach: 'Teaching p
 var REASONS = ['Too close to a past post', 'Wrong tone', 'Not true for restaurants', 'Do not like the picture', 'Not this week', 'Other'];
 var SNIP = 150;
 var polls = 0, pollTimer = null, POLL_MS = 10000, POLL_MAX = 60;
+/* The silent roughs on the page: one clock moves them all. A row keeps where its rough is (r.reel) across redraws. */
+var REEL_MS = 2600, reels = [], reelClock = null;
+var stillOnly = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+function reelShow(x, fade) {
+  var u = x.pics[x.st.at];
+  x.count.textContent = (x.st.on ? '' : 'Paused  ·  ') + (x.st.at + 1) + ' of ' + x.pics.length;
+  if (!fade || stillOnly) { x.img.src = u; return; }
+  x.img.className = 'fade';
+  setTimeout(function () { x.img.src = u; x.img.className = ''; }, 200);
+}
+function reelStart() {
+  if (reelClock) return;
+  reelClock = setInterval(function () {
+    reels.forEach(function (x) {
+      if (!x.st.on || document.hidden || !document.body.contains(x.img)) return;
+      x.st.ms += 100;
+      if (x.st.ms >= REEL_MS) { x.st.ms = 0; x.st.at = (x.st.at + 1) % x.pics.length; reelShow(x, true); }
+      x.bar.style.width = (((x.st.at + x.st.ms / REEL_MS) / x.pics.length) * 100).toFixed(1) + '%';
+    });
+  }, 100);
+}
 
 window.addEventListener('load', boot);
 
@@ -239,7 +274,7 @@ function cellOf(c, p) {
   var f = fm ? fm[p] : null;
   var slides = m.source === 'slides' ? httpsOnly(m.urls) : [];
   var one = httpsOnly([m.url]);
-  if (f === 'video') return { kind: 'video', label: 'Short video with voice', made: false, pics: httpsOnly([m.single_url || slides[0]]) };
+  if (f === 'video') return { kind: 'video', label: 'Short video with your voice', made: false, pics: slides.length ? slides : httpsOnly([m.single_url]) };
   if (f === 'text') return { kind: 'words', label: 'Words only' };
   if (f === 'carousel') return { kind: 'pictures', label: 'Carousel of ' + slides.length, pics: slides };
   if (f === 'slideshow') return { kind: 'pictures', label: 'Slideshow of ' + slides.length + ' (you add a sound in the TikTok app)', pics: slides };
@@ -258,6 +293,7 @@ function draw() {
   var cols = ORDER.filter(function (p) { return rows.some(function (r) { return (r.ctx.platforms || []).indexOf(p) !== -1; }); });
   var grid = document.getElementById('grid');
   grid.innerHTML = '';
+  reels = [];
   grid.style.gridTemplateColumns = 'repeat(' + cols.length + ', minmax(0, 1fr))';
   cols.forEach(function (p) { grid.appendChild(el('div', 'sb-colhead', COLS[p])); });
   rows.forEach(function (r, i) {
@@ -362,6 +398,12 @@ function fillCell(cell, r, i, p, c) {
       rough.appendChild(th);
     }
     cell.appendChild(rough);
+    /* SOCIAL_ROUGH_VIDEO_V1: pictures here because he chose no voice (he can turn it back), or the video was not made in time */
+    if ((p === 'instagram' || p === 'tiktok') && (r.ctx.media || {}).source === 'slides') {
+      var sP = stateOf(r);
+      if (r.note.voice_off && (sP === 'drafted' || sP === 'approved') && !isLocked(r)) { var bv = el('button', 'sb-voice', 'Make this a video with your voice again'); bv.type = 'button'; bv.disabled = busy; bv.onclick = function () { voice(i, true); }; cell.appendChild(bv); }
+      else if (r.note.video_missed) cell.appendChild(el('p', 'sb-reel-note', 'The voice video was not made in time, so this goes out as pictures.'));
+    }
   } else if (c.kind === 'video') {
     var v = el('div', 'sb-rough');
     var tile = el('div', 'sb-tile video');
@@ -369,11 +411,37 @@ function fillCell(cell, r, i, p, c) {
     if (c.made) {
       tile.appendChild(el('b', '', 'The video is made'));
       if (c.link) { var l = el('a', '', 'Watch it'); l.href = c.link; l.target = '_blank'; l.rel = 'noopener'; tile.appendChild(l); }
+      v.appendChild(tile); cell.appendChild(v);
     } else {
-      tile.appendChild(el('b', '', 'Video not made yet'));
-      tile.appendChild(el('span', '', 'It is made Sunday night from this post\'s slides, read aloud. If it is not made in time, this goes out as pictures.'));
+      /* SOCIAL_ROUGH_VIDEO_V1: the rough = the slides, silent, one after another. Press it to pause or play. */
+      var sNow = stateOf(r);
+      var canVoice = (sNow === 'drafted' || sNow === 'failed' || sNow === 'approved') && !isLocked(r);
+      if (c.pics && c.pics.length) {
+        r.reel = r.reel || {};
+        var st = r.reel[p] = r.reel[p] || { at: 0, ms: 0, on: !stillOnly };
+        if (st.at >= c.pics.length) st.at = 0;
+        var reel = el('button', 'sb-reel'); reel.type = 'button';
+        reel.setAttribute('aria-label', 'Rough of the video, silent: ' + c.pics.length + ' slides, one after another. Press to pause or play.');
+        var im = el('img'); im.alt = ''; im.src = c.pics[st.at];
+        var cnt = el('span', 'sb-reel-state', ''), barBox = el('div', 'sb-reel-bar'), bar = el('i');
+        barBox.appendChild(bar);
+        reel.appendChild(im); reel.appendChild(el('span', 'sb-reel-tag', 'Rough, silent')); reel.appendChild(cnt); reel.appendChild(barBox);
+        var x = { st: st, pics: c.pics, img: im, bar: bar, count: cnt };
+        reel.onclick = function () { st.on = !st.on; reelShow(x, false); };
+        c.pics.forEach(function (u) { var pre = new Image(); pre.src = u; });
+        reels.push(x); reelShow(x, false); reelStart();
+        v.appendChild(reel);
+      } else {
+        tile.appendChild(el('b', '', 'Video not made yet'));
+        v.appendChild(tile);
+      }
+      cell.appendChild(v);
+      cell.appendChild(el('p', 'sb-reel-note', sNow === 'approved'
+        ? 'Approved. The finished video with your voice is made the next time your desktop computer is on, and a Slack note brings the link to watch it. If it is not made by the evening before, this goes out as pictures.'
+        : (sNow === 'drafted' || sNow === 'failed') ? 'This is the rough of the video: the slides, silent. Approve the post and the finished video is made with your voice.'
+        : 'The rough of the video: the slides, silent.'));
+      if (canVoice) { var nv = el('button', 'sb-voice', 'No voice, send the pictures instead'); nv.type = 'button'; nv.disabled = busy; nv.onclick = function () { voice(i, false); }; cell.appendChild(nv); }
     }
-    v.appendChild(tile); cell.appendChild(v);
   } else {
     cell.appendChild(el('div', 'sb-tile words', 'No picture here. The words below are the whole post.'));
   }
@@ -409,6 +477,22 @@ async function act(i, what, why) {
       if (r.ctx.locked) r.error = 'This post can no longer be changed.';
     }
     r.ask = ''; r.pick = '';
+  } catch (err) { r.error = human((err && err.message) || String(err)); }
+  busy = false; draw(); watch();
+}
+
+/* SOCIAL_ROUGH_VIDEO_V1: no voice (the slides go out as pictures) or the voice video again, for one post. */
+async function voice(i, on) {
+  if (busy) return;
+  var r = rows[i];
+  busy = true; r.error = ''; draw();
+  try {
+    var sb = await getSupabase();
+    var res = await sb.rpc('social_post_voice', { p_token: r.token, p_voice: on === true });
+    if (res.error) throw new Error(res.error.message);
+    var fresh = await loadRow(sb, r.token);
+    if (fresh.ctx) { fresh.more = r.more; fresh.slide = r.slide; rows[i] = fresh; r = fresh; }
+    if (res.data && res.data.ok === false) r.error = 'This post can no longer be changed.';
   } catch (err) { r.error = human((err && err.message) || String(err)); }
   busy = false; draw(); watch();
 }
