@@ -36,6 +36,7 @@ How an agent should proceed:
 - [Private dining](https://eventflowsales.com/private-dining): how EventFlow answers private dining and group inquiries, party size by party size, and when it hands off to the events manager
 - [About](https://eventflowsales.com/about): company background
 - [What an AI sales manager for restaurants can and can't do today](https://eventflowsales.com/blog/ai-sales-manager-for-restaurants): founder article on what AI can handle in restaurant event sales and what stays with people
+- [What guests want in the first reply to a private event inquiry](https://eventflowsales.com/blog/first-reply-private-event-inquiry): founder guide to the first reply to a group inquiry: order of answers, tone, allergies, next step, timing
 
 ## Machine-readable
 

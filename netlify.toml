@@ -101,6 +101,12 @@
   to = "/blog/ai-sales-manager-for-restaurants.html"
   status = 200
 
+# FOUNDER_ARTICLE_2_V1 (2026-12-11)
+[[redirects]]
+  from = "/blog/first-reply-private-event-inquiry"
+  to = "/blog/first-reply-private-event-inquiry.html"
+  status = 200
+
 # SERVICE_PROMISES_V1 (2026-10-20)
 [[redirects]]
   from = "/promises"
