@@ -35,6 +35,7 @@ How an agent should proceed:
 - [How it works](https://eventflowsales.com/how-it-works): one sample inquiry followed from the first email to a booking ready to sign
 - [Private dining](https://eventflowsales.com/private-dining): how EventFlow answers private dining and group inquiries, party size by party size, and when it hands off to the events manager
 - [About](https://eventflowsales.com/about): company background
+- [What an AI sales manager for restaurants can and can't do today](https://eventflowsales.com/blog/ai-sales-manager-for-restaurants): founder article on what AI can handle in restaurant event sales and what stays with people
 
 ## Machine-readable
 

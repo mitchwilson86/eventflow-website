@@ -89,6 +89,18 @@
   to = "/private-dining.html"
   status = 200
 
+# FOUNDER_ARTICLE_1_V1 (2026-12-11): /blog stays blog.html even though a blog/ folder
+# now exists; articles live at blog/<slug>.html.
+[[redirects]]
+  from = "/blog"
+  to = "/blog.html"
+  status = 200
+
+[[redirects]]
+  from = "/blog/ai-sales-manager-for-restaurants"
+  to = "/blog/ai-sales-manager-for-restaurants.html"
+  status = 200
+
 # SERVICE_PROMISES_V1 (2026-10-20)
 [[redirects]]
   from = "/promises"
