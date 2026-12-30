@@ -455,6 +455,32 @@
             </div>
           </div>
 
+          <!-- PREPARTY_FACTS_V1 (2026-12-30): the four facts of the "before your party" note.
+               Hidden until the backend returns preparty (Apps Script v13.50+), so a save can never
+               silently drop what the user typed here. An empty box = that line is left out of the note. -->
+          <div class="panel" id="prepartyPanel" style="display:none;">
+            <h3>Before the party <span class="vb-h-hint">what a booked host hears about a week ahead</span></h3>
+            <div class="vf-field">
+              <label for="preparty_count_days">Final guest count due (days before the event)</label>
+              <input type="number" id="preparty_count_days" min="1" max="30" step="1" inputmode="numeric" placeholder="e.g. 3" style="max-width:120px">
+              <span class="hint">The note tells the host the date. Leave empty to say nothing about it.</span>
+            </div>
+            <div class="vf-field">
+              <label for="preparty_arrival_note">Arriving</label>
+              <input type="text" id="preparty_arrival_note" maxlength="200" placeholder="e.g. The room opens 15 minutes before.">
+              <span class="hint">Comes right after "we will be ready for you at" and the start time.</span>
+            </div>
+            <div class="vf-field">
+              <label for="preparty_cake_decor_note">Cake and decorations</label>
+              <input type="text" id="preparty_cake_decor_note" maxlength="200" placeholder="e.g. You are welcome to bring a cake. No confetti or open flames.">
+            </div>
+            <div class="vf-field">
+              <label for="preparty_ask_for">Ask for on arrival</label>
+              <input type="text" id="preparty_ask_for" maxlength="80" placeholder="e.g. Morgan">
+              <span class="hint">A name or a role, as in "ask for Morgan when you arrive".</span>
+            </div>
+          </div>
+
           <!-- Hidden until the backend returns menus (Apps Script v13.7+),
                so a save can never silently drop what the user typed here. -->
           <div class="panel" id="menuLinksPanel" style="display:none;">
@@ -949,6 +975,21 @@
     }
     if (document.getElementById('menuLinksPanel').style.display !== 'none') {
       payload.menus = collectMenuLinks();
+    }
+    /* PREPARTY_FACTS_V1: sent only when the tile is live (the backend returned preparty at load). */
+    if (document.getElementById('prepartyPanel').style.display !== 'none') {
+      var ppDays = document.getElementById('preparty_count_days').value.trim();
+      if (ppDays !== '' && (!/^\d{1,2}$/.test(ppDays) || Number(ppDays) < 1 || Number(ppDays) > 30)) {
+        btn.disabled = false; btn.textContent = 'Save venue facts';
+        showMsg('Before the party: the final guest count needs a number of days from 1 to 30, or leave it empty.', 'err');
+        return;
+      }
+      payload.preparty = {
+        count_days: ppDays,
+        arrival_note: document.getElementById('preparty_arrival_note').value.trim(),
+        cake_decor_note: document.getElementById('preparty_cake_decor_note').value.trim(),
+        ask_for: document.getElementById('preparty_ask_for').value.trim()
+      };
     }
     api(payload).then(function (res) {
       btn.disabled = false; btn.textContent = 'Save venue facts';
@@ -2020,6 +2061,13 @@
         document.getElementById('parkingBillingPanel').style.display = '';
         document.getElementById('parking_info').value = res.parking_info || '';
         document.getElementById('billing_policy_short').value = res.billing_policy_short || '';
+      }
+      if (res.preparty !== undefined && res.preparty !== null) { /* PREPARTY_FACTS_V1 */
+        document.getElementById('prepartyPanel').style.display = '';
+        document.getElementById('preparty_count_days').value = res.preparty.count_days || '';
+        document.getElementById('preparty_arrival_note').value = res.preparty.arrival_note || '';
+        document.getElementById('preparty_cake_decor_note').value = res.preparty.cake_decor_note || '';
+        document.getElementById('preparty_ask_for').value = res.preparty.ask_for || '';
       }
       if (res.menus !== undefined) {
         document.getElementById('menuLinksPanel').style.display = '';
