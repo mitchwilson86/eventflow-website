@@ -32,6 +32,14 @@
     .vf-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .vf-check { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; font-size: 14px; color: var(--text-primary); cursor: pointer; margin-right: 10px; margin-bottom: 6px; }
     .vf-check input { width: 16px; height: 16px; accent-color: var(--teal); margin: 0; }
+    /* GUEST_NOTE_SWITCHES_V1 */
+    .gn-group { margin-bottom: 18px; }
+    .gn-group .hint { display: block; margin-bottom: 8px; }
+    .gn-title { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+    .gn-opt { display: flex; align-items: center; gap: 10px; padding: 9px 14px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; font-size: 14px; color: var(--text-primary); cursor: pointer; margin-bottom: 6px; }
+    .gn-opt input { width: 16px; height: 16px; accent-color: var(--teal); margin: 0; flex: none; }
+    .gn-opt .hint { display: inline; margin: 0; }
+    .gn-opt:has(input:disabled) { opacity: .55; cursor: default; }
     .vf-fixed { background: var(--bg-input); border: 1px dashed var(--border); border-radius: 10px; padding: 16px 18px; font-size: 13px; color: var(--text-secondary); }
     .vf-fixed strong { color: var(--text-primary); }
     .vf-fixed ul { margin: 8px 0 0 18px; }
@@ -478,6 +486,31 @@
               <label for="preparty_ask_for">Ask for on arrival</label>
               <input type="text" id="preparty_ask_for" maxlength="80" placeholder="e.g. Morgan">
               <span class="hint">A name or a role, as in "ask for Morgan when you arrive".</span>
+            </div>
+          </div>
+
+          <!-- GUEST_NOTE_SWITCHES_V1 (2026-12-31): the two guest notes' switches. Hidden until the backend returns
+               guest_notes with available true (Apps Script v13.51+, a venue on Tripleseat). Its own Save button and
+               its own action (save_guest_notes): the Venue Facts save never touches these. -->
+          <div class="panel" id="guestNotesPanel" style="display:none;">
+            <h3>Guest notes <span class="vb-h-hint">two short emails your guests can get from you</span></h3>
+            <div class="gn-group">
+              <div class="gn-title">Before your party</div>
+              <span class="hint">About a week before the event, the booked host gets one short email with the practical details from the "Before the party" card.</span>
+              <label class="gn-opt"><input type="radio" name="gn_preparty" value=""> Party note: off</label>
+              <label class="gn-opt"><input type="radio" name="gn_preparty" value="preview"> Party note: your events manager approves each one</label>
+              <label class="gn-opt" id="gn_preparty_on_row"><input type="radio" name="gn_preparty" value="on" disabled> Party note: sends by itself <span class="hint" id="gn_preparty_on_hint">(not available yet)</span></label>
+            </div>
+            <div class="gn-group">
+              <div class="gn-title">Book it again</div>
+              <span class="hint">About three months before the same time of year, last year's host gets one short email asking whether they would like to book again.</span>
+              <label class="gn-opt"><input type="radio" name="gn_rebook" value=""> Book it again: off</label>
+              <label class="gn-opt"><input type="radio" name="gn_rebook" value="preview"> Book it again: your events manager approves each one</label>
+              <label class="gn-opt"><input type="radio" name="gn_rebook" value="on"> Book it again: sends by itself</label>
+            </div>
+            <div class="vf-fixed" id="gnLiveNote" style="display:none;">These can be switched on once your venue is live.</div>
+            <div class="vb-actions" style="margin-top:12px;">
+              <button class="btn-primary" id="saveGnBtn" onclick="saveGuestNotes()">Save guest notes</button>
             </div>
           </div>
 
@@ -995,8 +1028,54 @@
       btn.disabled = false; btn.textContent = 'Save venue facts';
       if (res.error) { handleAuthError(res.error); return; }
       showMsg('Saved. The assistant now uses the updated facts (live within a few minutes).', 'ok');
+      if (GN.on && gnChanged()) saveGuestNotes(true); /* GUEST_NOTE_SWITCHES_V1: a changed switch is not left behind by this button */
     }).catch(function () {
       btn.disabled = false; btn.textContent = 'Save venue facts';
+      showMsg('Save failed. Please try again.', 'err');
+    });
+  }
+
+  /* GUEST_NOTE_SWITCHES_V1 (2026-12-31): the two guest notes' switches. GN.on is true only when the backend returned
+     guest_notes with available true, so a page on an older backend never shows the card and never sends this save. */
+  var GN = { on: false, onOk: false, saved: { rebook: '', preparty: '' } };
+  function gnMode(v) { v = String(v == null ? '' : v).toLowerCase(); return v === 'on' || v === 'preview' ? v : ''; }
+  function gnPick(name, value) {
+    var list = document.querySelectorAll('input[name="' + name + '"]');
+    for (var i = 0; i < list.length; i++) list[i].checked = list[i].value === value;
+  }
+  function gnRead(name) {
+    var el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : '';
+  }
+  function gnFill(g) {
+    GN.saved = { rebook: gnMode(g.rebook), preparty: gnMode(g.preparty) };
+    /* The party note's "sends by itself" stays greyed out until the backend allows it (or it is already set that way). */
+    var onBox = document.querySelector('input[name="gn_preparty"][value="on"]');
+    var allow = GN.onOk || GN.saved.preparty === 'on';
+    onBox.disabled = !allow;
+    document.getElementById('gn_preparty_on_hint').style.display = allow ? 'none' : '';
+    gnPick('gn_preparty', GN.saved.preparty);
+    gnPick('gn_rebook', GN.saved.rebook);
+  }
+  function gnChanged() { return gnRead('gn_rebook') !== GN.saved.rebook || gnRead('gn_preparty') !== GN.saved.preparty; }
+  function saveGuestNotes(afterFacts) {
+    if (!GN.on) return;
+    if (!afterFacts) clearMsg();
+    var want = { rebook: gnRead('gn_rebook'), preparty: gnRead('gn_preparty') };
+    if (want.rebook === GN.saved.rebook && want.preparty === GN.saved.preparty) { showMsg('Guest notes: nothing changed.', 'ok'); return; }
+    var alone = [];
+    if (want.rebook === 'on' && GN.saved.rebook !== 'on') alone.push('Book it again');
+    if (want.preparty === 'on' && GN.saved.preparty !== 'on') alone.push('Before your party');
+    if (alone.length && !confirm(alone.join(' and ') + ': these notes will go to guests without anyone reading them first.\n\nChoose Cancel to keep it as it is.')) return;
+    var btn = document.getElementById('saveGnBtn');
+    btn.disabled = true; btn.textContent = 'Saving…';
+    api({ action: 'save_guest_notes', notes: want }).then(function (res) {
+      btn.disabled = false; btn.textContent = 'Save guest notes';
+      if (!res || res.error) { gnPick('gn_preparty', GN.saved.preparty); gnPick('gn_rebook', GN.saved.rebook); showMsg((afterFacts ? 'Venue facts saved, but the guest notes were not changed. ' : '') + ((res && res.error) || 'Save failed. Please try again.'), 'err'); return; }
+      if (res.guest_notes) gnFill(res.guest_notes);
+      showMsg((afterFacts ? 'Venue facts saved. ' : '') + 'Guest notes saved. The change applies from the next morning run.', 'ok');
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = 'Save guest notes';
       showMsg('Save failed. Please try again.', 'err');
     });
   }
@@ -2068,6 +2147,12 @@
         document.getElementById('preparty_arrival_note').value = res.preparty.arrival_note || '';
         document.getElementById('preparty_cake_decor_note').value = res.preparty.cake_decor_note || '';
         document.getElementById('preparty_ask_for').value = res.preparty.ask_for || '';
+      }
+      if (res.guest_notes && res.guest_notes.available === true) { /* GUEST_NOTE_SWITCHES_V1 */
+        GN.on = true; GN.onOk = res.guest_notes.preparty_on_ok === true;
+        document.getElementById('gnLiveNote').style.display = res.guest_notes.live === true ? 'none' : '';
+        gnFill(res.guest_notes);
+        document.getElementById('guestNotesPanel').style.display = '';
       }
       if (res.menus !== undefined) {
         document.getElementById('menuLinksPanel').style.display = '';
