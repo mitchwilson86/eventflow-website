@@ -726,3 +726,51 @@ body:has(.app-layout) { background: #EEF2F4; }
 @media (prefers-reduced-motion: reduce) {
   .sidebar, .main-content { transition: none; }
 }
+
+/* ── SIGNIN_UNIFIED_V1: one sign-in block (Google, Microsoft, emailed link) on every sign-in screen ── */
+.ef-signin { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.ef-signin > * { width: 100%; max-width: 340px; }
+.ef-signin #google-signin-btn { margin: 0 auto; min-height: 44px; display: flex; justify-content: center; }
+.ef-signin .ef-si-ms {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  height: 40px; padding: 0 12px; background: #fff; color: #3c4043;
+  border: 1px solid #dadce0; border-radius: 4px;
+  font-family: 'Segoe UI', var(--font); font-size: 14px; font-weight: 500; letter-spacing: .25px;
+  cursor: pointer; transition: background .2s, border-color .2s;
+}
+.ef-signin .ef-si-ms[hidden] { display: none; }
+.ef-signin .ef-si-ms:hover { background: #f8fafe; border-color: #d2e3fc; }
+.ef-signin .ef-si-ms:focus-visible { outline: 3px solid rgba(21,97,109,.45); outline-offset: 2px; }
+.ef-signin .ef-si-ms:disabled { opacity: .6; cursor: default; }
+.ef-signin .login-divider { margin-top: 8px; margin-bottom: 4px; }
+.ef-signin .ef-si-ms { box-sizing: border-box; width: 100%; }
+.ef-signin .ef-si-form { display: flex; flex-direction: column; gap: 10px; }
+.ef-signin .ef-si-form input[type=email] {
+  width: 100%; box-sizing: border-box; margin: 0; padding: 11px 14px;
+  background: var(--login-bg); border: 1px solid var(--login-border); border-radius: 8px;
+  color: var(--login-text-bright); font-family: var(--font); font-size: 15px;
+}
+.ef-signin .ef-si-form input[type=email]:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(21,97,109,.25); }
+.ef-signin .ef-si-link-btn {
+  width: 100%; padding: 12px; background: var(--teal); color: #fff; border: none; border-radius: 8px;
+  font-family: var(--font); font-size: 15px; font-weight: 600; cursor: pointer; transition: background .2s;
+}
+.ef-signin .ef-si-link-btn:hover { background: var(--teal-light); }
+.ef-signin .ef-si-link-btn:disabled { opacity: .6; cursor: default; }
+.ef-signin .ef-si-msg { min-height: 18px; font-size: 13px; line-height: 1.4; text-align: center; color: var(--login-text-dim); }
+.ef-signin .ef-si-note { margin: 0; font-size: 12.5px; text-align: center; color: var(--login-text-dim); }
+/* On a light card (the Venue page). */
+.ef-signin.on-light { align-items: stretch; }
+.ef-signin.on-light > * { margin-left: auto; margin-right: auto; }
+.ef-signin.on-light .login-divider { color: #6b7c85; display: flex; align-items: center; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+.ef-signin.on-light .login-divider::before, .ef-signin.on-light .login-divider::after { content: ''; flex: 1; height: 1px; background: #d5dde1; }
+.ef-signin.on-light .login-divider::before { margin-right: 12px; }
+.ef-signin.on-light .login-divider::after { margin-left: 12px; }
+.ef-signin.on-light .ef-si-form input[type=email] { background: #fff; border-color: #cfd8dc; color: #1d2b33; }
+.ef-signin.on-light .ef-si-msg, .ef-signin.on-light .ef-si-note { color: #5b6b74; }
+.ef-signin.on-light + .login-error { margin-top: 12px; }
+@media (max-width: 480px) { .login-box { padding: 36px 20px; } }
+/* The two buttons match: same size, same lettering. */
+.ef-signin .ef-si-ms { font-family: 'Google Sans', Roboto, Arial, sans-serif; font-weight: 500; }
+.ef-signin .ef-si-msg:empty { display: none; }
+.ef-signin .login-divider { margin-top: 10px; margin-bottom: 6px; }

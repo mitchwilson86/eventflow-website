@@ -15,6 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/eventflow-shared.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="/eventflow-admin.js" defer></script>
   <script src="/ef-venue-picker.js" defer></script>
   <script src="/ef-shell.js" defer></script>
@@ -253,15 +254,22 @@
     <div id="signin-msg" class="vf-msg"></div>
     <div class="panel">
       <h3>Sign in</h3>
-      <p style="font-size:14px;color:var(--text-secondary);margin-bottom:14px;">
-        Enter your work email and we'll send you a sign-in link. It works with any
-        email account (Outlook, Gmail, anything). No password needed.
-      </p>
-      <div class="vf-field">
-        <label for="loginEmail">Your email</label>
-        <input type="email" id="loginEmail" placeholder="you@yourvenue.com" autocomplete="email" />
+      <!-- SIGNIN_UNIFIED_V1: the same three ways in on every sign-in screen. No passwords. -->
+      <div class="ef-signin on-light" id="ef-signin">
+        <form class="ef-si-form" id="link-form" novalidate>
+          <input type="email" id="link-email" placeholder="you@yourvenue.com" autocomplete="email" maxlength="200" aria-label="Your work email" />
+          <button type="submit" class="ef-si-link-btn" id="link-btn">Email me a sign-in link</button>
+          <div class="ef-si-msg" id="link-msg" role="status"></div>
+        </form>
+        <p class="ef-si-note">No password needed. The link works with any email account.</p>
+        <div class="login-divider">or</div>
+        <div id="google-signin-btn"></div>
+        <button type="button" class="ef-si-ms" id="ms-signin-btn" hidden>
+          <svg width="18" height="18" viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+          <span>Continue with Microsoft</span>
+        </button>
       </div>
-      <button class="btn-primary" id="sendLinkBtn" onclick="requestLink()">Email me a sign-in link</button>
+      <div class="login-error" id="login-error"></div>
     </div>
   </div>
 </div>
@@ -962,9 +970,22 @@
     } catch (e) {}
     return '';
   }
+  // SIGNIN_UNIFIED_V1: the dashboard's own one-hour pass (made after a Google or a Microsoft sign-in).
+  function getPassToken() {
+    try {
+      var t = sessionStorage.getItem('ef_ka_token') || '';
+      if (!t) return '';
+      var s = t.split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) s += '=';
+      var p = JSON.parse(atob(s));
+      return (p && p.k === 'ka' && Date.now() < Number(p.x) - 30000) ? t : '';
+    } catch (e) { return ''; }
+  }
   function authFields() {
     var g = getGoogleToken();
     if (g) return { id_token: g };
+    var k = getPassToken();
+    if (k) return { session_token: k };
     var m = getMagicToken();
     if (m) return { session_token: m };
     return null;
@@ -999,6 +1020,8 @@
   function showSignin() {
     document.getElementById('signin-screen').style.display = 'block';
     document.getElementById('venue-app').style.display = 'none';
+    // SIGNIN_UNIFIED_V1: the same three ways in as the Dashboard. A Google sign-in here reloads the page signed in.
+    __whenShell().then(function () { EF_SHELL.signinWire({ standaloneGoogle: true }); });
   }
   function showApp() {
     document.getElementById('signin-screen').style.display = 'none';
@@ -2372,6 +2395,8 @@
     if (!authFields()) { showSignin(); return; }
     loadProfile();
   })();
+  // SIGNIN_UNIFIED_V1: keep the one-hour pass fresh while this page is in use (the Dashboard pages already do).
+  __whenShell().then(function () { if (EF_SHELL.keepAlive) EF_SHELL.keepAlive(); });
 </script>
 <script>
 /* ═══ VENUE_TILES_V1 (2026-11-30): the tile layer for this page. It only rearranges what is already here:

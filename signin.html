@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Signing you in | EventFlow</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="stylesheet" href="/eventflow-shared.css" />
+  <script src="/ef-shell.js"></script>
+</head>
+<body>
+<!-- SIGNIN_UNIFIED_V1: where Microsoft sends a person back after "Continue with Microsoft". -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="logo">EventFlow</div>
+    <div class="subtitle" id="si-status">Signing you in...</div>
+    <div class="login-error" id="si-error" style="display:none;"></div>
+    <p class="ef-si-note" id="si-back" style="display:none;text-align:center;margin-top:16px;"><a href="/dashboard" id="si-back-link">Back to sign in</a></p>
+  </div>
+</div>
+<script>
+  (function () {
+    function stop(text, back) {
+      document.getElementById('si-status').textContent = 'Sign-in did not finish';
+      var e = document.getElementById('si-error');
+      e.textContent = text; e.style.display = 'block';
+      document.getElementById('si-back-link').setAttribute('href', back || '/dashboard');
+      document.getElementById('si-back').style.display = 'block';
+    }
+    if (!window.EF_SHELL || !EF_SHELL.msFinish) { stop('This page could not load. Please go back and try again.'); return; }
+    EF_SHELL.msFinish().then(function (r) {
+      if (r.ok) { window.location.replace(r.back); return; }
+      // Show the reason on the page they came from, where the other ways in are.
+      try { sessionStorage.setItem('ef_signin_error', r.error); window.location.replace(r.back); }
+      catch (e) { stop(r.error, r.back); }
+    });
+  })();
+</script>
+</body>
+</html>

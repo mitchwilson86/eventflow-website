@@ -20,6 +20,9 @@ window.EF_SHELL = (function () {
   var CONFIG = {
     DATA_URL: 'https://script.google.com/macros/s/AKfycbxEpfGswzFnPTFLaKWlt332kv6Jy7vdagPcDEDMXbEDwrrFzpoPLc8wrmTW5UEB2xVj8w/exec',
     GOOGLE_CLIENT_ID: '551797277858-ne7qntlo2jgmdp36o2lpcnv8qr6u7ofv.apps.googleusercontent.com',
+    // SIGNIN_UNIFIED_V1: the public id of EventFlow's Microsoft sign-in registration. Empty = the Microsoft button stays hidden.
+    MS_CLIENT_ID: '',
+    MS_REDIRECT_URI: 'https://eventflowsales.com/signin',
     SUPABASE_URL: 'https://uzojlcwsrbsqckycjlgm.supabase.co',
     SUPABASE_ANON_KEY: 'sb_publishable__PO3lrDOGl_AaG4TaznEJA_P4Y5ouPU'
   };
@@ -104,6 +107,7 @@ window.EF_SHELL = (function () {
   var _renewing = false;
   var _kaStop = false;                      // Apps Script refused a pass: no more tries on this page
   var _kaStartTried = false;
+  var _renewOn = false;                     // SIGNIN_UNIFIED_V1: a page without boot() (Venue) asked to keep the pass fresh
   function _kaPass() {
     try {
       var t = sessionStorage.getItem(KA_KEY) || '';
@@ -199,7 +203,7 @@ window.EF_SHELL = (function () {
       .catch(function () { _renewing = false; });   // network trouble: the next bit of activity tries again
   }
   function maybeRenew() {
-    if (!_booted || _renewing || _kaStop || _expiring) return;
+    if ((!_booted && !_renewOn) || _renewing || _kaStop || _expiring) return;
     var k = _kaPass();
     if (!k) {
       if (!_kaStartTried && _googleValid()) { _kaStartTried = true; renewPass(true); }
@@ -281,7 +285,8 @@ window.EF_SHELL = (function () {
   // signed in with an emailed link (no Google session, e.g. an events manager on Microsoft 365) is not
   // sent to a sign-in screen they cannot use. The items come back as soon as there is a Google session.
   var GOOGLE_ONLY_NAV = { bookings: 1, beo: 1, menus: 1, campaigns: 1, settings: 1, notifications: 1 };
-  function isLinkOnly() { return !_googleToken() && !!linkSession(); }
+  // SIGNIN_UNIFIED_V1: a Microsoft sign-in (a pass with no Google sign-in behind it) counts the same way.
+  function isLinkOnly() { return !_googleToken() && (!!linkSession() || _kaValid()); }
 
   function sidebarHtml(activeKey, opts) {
     opts = opts || {};
@@ -378,7 +383,7 @@ window.EF_SHELL = (function () {
   var _clientsAuthed = false;
   function _haveToken() {
     // MAGIC_LINK_SHELL_V1: an emailed sign-in link counts as signed in too.
-    return !!_googleToken() || !!linkSession();
+    return !!_googleToken() || !!linkSession() || _kaValid();   // SIGNIN_UNIFIED_V1: or a Microsoft sign-in's pass
   }
   function loadClients() {
     var tok = _haveToken();
@@ -421,20 +426,20 @@ window.EF_SHELL = (function () {
 
   /* ── Google sign-in boot flow (dashboard cluster) ────────── */
 
-  function initGoogleSignIn(onCredential) {
+  function initGoogleSignIn(onCredential, o) {
     if (typeof google === 'undefined' || !google.accounts) {
-      setTimeout(function () { initGoogleSignIn(onCredential); }, 500);
+      setTimeout(function () { initGoogleSignIn(onCredential, o); }, 500);
       return;
     }
     google.accounts.id.initialize({
       client_id: CONFIG.GOOGLE_CLIENT_ID,
       callback: onCredential,
-      auto_select: true
+      auto_select: !(o && o.auto_select === false)
     });
     var btn = document.getElementById('google-signin-btn');
     if (btn) {
       google.accounts.id.renderButton(btn, {
-        theme: 'outline', size: 'large', width: 340, text: 'signin_with', shape: 'rectangular'
+        theme: 'outline', size: 'large', width: Math.max(200, Math.min(340, btn.clientWidth || 340)), text: 'continue_with', shape: 'rectangular', logo_alignment: 'center'
       });
     }
   }
@@ -566,6 +571,7 @@ window.EF_SHELL = (function () {
     }
 
     initGoogleSignIn(handleCredential);
+    signinWire();   // SIGNIN_UNIFIED_V1: the Microsoft button and the email-link form
     watchExpiry();
     // SESSION_KEEPALIVE_V1: a live Google sign-in with no pass yet (signed in before this shipped, or on /admin) gets one.
     if (_googleValid() && !_kaValid()) { _kaStartTried = true; renewPass(true); }
@@ -591,6 +597,11 @@ window.EF_SHELL = (function () {
       var client = resolve(email);
       if (client) fire(client);
       else if (link && !_googleToken()) linkFailed();
+      else if (!_googleToken() && _kaPass()) {
+        // SIGNIN_UNIFIED_V1: a Microsoft sign-in whose address opens no venue (access was removed since).
+        try { sessionStorage.removeItem('ef_user_email'); sessionStorage.removeItem('ef_auth_kind'); sessionStorage.removeItem(KA_KEY); } catch (e) {}
+        showLoginScreen('Access denied. ' + email + ' is not authorized for any venue.');
+      }
       renderPicker();
     });
   }
@@ -681,6 +692,166 @@ window.EF_SHELL = (function () {
       });
   }
 
+  /* ── SIGNIN_UNIFIED_V1 (2026-12-31): one sign-in screen: Google, Microsoft, or an emailed link ──
+   * No passwords. The Google button is the one above. "Continue with Microsoft" sends the person to Microsoft,
+   * who sends them back to /signin with a one-time code; Apps Script (ms_signin) trades the code for who they are
+   * and answers with the same one-hour pass a Google sign-in gets (ef_ka_token), so every page and action treats
+   * the two alike. The button stays hidden while CONFIG.MS_CLIENT_ID is empty. The email-link form needs no venue
+   * in the address any more: Apps Script finds the venue from the address. */
+  var MS_KEYS = { state: 'ef_ms_state', verifier: 'ef_ms_verifier', nonce: 'ef_ms_nonce', back: 'ef_ms_return' };
+  var SIGNIN_FLASH = 'ef_signin_error';
+  function _b64url(bytes) {
+    var s = '';
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function _rand(n) {
+    var a = new Uint8Array(n);
+    window.crypto.getRandomValues(a);
+    return _b64url(a);
+  }
+  // Only ever a path on this site: never another site's address.
+  function _safeBack(p) {
+    return (typeof p === 'string' && /^\/(?!\/)[A-Za-z0-9\-._~\/?=&%]*$/.test(p) && p.indexOf('/signin') !== 0) ? p : '/dashboard';
+  }
+  function msEnabled() { return !!CONFIG.MS_CLIENT_ID; }
+  function msStart() {
+    if (!msEnabled() || !window.crypto || !window.crypto.subtle || !window.TextEncoder) return Promise.resolve(false);
+    var state = _rand(24), verifier = _rand(48), nonce = _rand(24);
+    return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)).then(function (hash) {
+      sessionStorage.setItem(MS_KEYS.state, state);
+      sessionStorage.setItem(MS_KEYS.verifier, verifier);
+      sessionStorage.setItem(MS_KEYS.nonce, nonce);
+      sessionStorage.setItem(MS_KEYS.back, window.location.pathname + window.location.search);
+      var q = new URLSearchParams({
+        client_id: CONFIG.MS_CLIENT_ID,
+        response_type: 'code',
+        redirect_uri: CONFIG.MS_REDIRECT_URI,
+        response_mode: 'query',
+        scope: 'openid email profile',
+        state: state,
+        nonce: nonce,
+        code_challenge: _b64url(new Uint8Array(hash)),
+        code_challenge_method: 'S256',
+        prompt: 'select_account'
+      });
+      window.location.assign('https://login.microsoftonline.com/common/oauth2/v2.0/authorize?' + q.toString());
+      return true;
+    });
+  }
+  // Runs on /signin, the page Microsoft sends the person back to. Resolves with { ok, back, error }.
+  function msFinish() {
+    var q, saved = {}, GENERIC = 'Microsoft sign-in did not work. Please try again, or use the email link instead.';
+    try {
+      q = new URLSearchParams(window.location.search);
+      Object.keys(MS_KEYS).forEach(function (k) {
+        saved[k] = sessionStorage.getItem(MS_KEYS[k]) || '';
+        sessionStorage.removeItem(MS_KEYS[k]);
+      });
+      // The one-time code leaves the address bar at once.
+      if (window.history && history.replaceState) history.replaceState(null, '', window.location.pathname);
+    } catch (e) { return Promise.resolve({ ok: false, back: '/dashboard', error: GENERIC }); }
+    var back = _safeBack(saved.back);
+    var code = q.get('code') || '', state = q.get('state') || '', err = q.get('error') || '';
+    if (err) return Promise.resolve({ ok: false, back: back, error: err === 'access_denied' ? 'Microsoft sign-in was cancelled.' : GENERIC });
+    if (!code || !state || !saved.state || state !== saved.state || !saved.verifier || !saved.nonce) {
+      return Promise.resolve({ ok: false, back: back, error: 'That sign-in did not finish. Please start again.' });
+    }
+    return fetch(CONFIG.DATA_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'ms_signin', code: code, verifier: saved.verifier, nonce: saved.nonce })
+    }).then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.success || !d.session_token || !d.email) {
+          return { ok: false, back: back, error: (d && typeof d.error === 'string' && d.error) || GENERIC };
+        }
+        try {
+          sessionStorage.removeItem('ef_id_token');
+          sessionStorage.removeItem('ef_id_token_exp');
+          sessionStorage.removeItem('ef_admin_email');
+          sessionStorage.removeItem(EXPIRED_FLAG);
+          sessionStorage.setItem('ef_user_email', String(d.email).toLowerCase());
+          sessionStorage.setItem('ef_auth_kind', 'ms');
+          sessionStorage.setItem(KA_KEY, d.session_token);
+        } catch (e) { return { ok: false, back: back, error: GENERIC }; }
+        return { ok: true, back: back };
+      })
+      .catch(function () { return { ok: false, back: back, error: GENERIC }; });
+  }
+  // A Google sign-in on a page without boot() (Venue): keep it exactly as boot() would, then the page reloads.
+  function _storeGoogle(response) {
+    try {
+      var idToken = response.credential;
+      var payload = JSON.parse(atob(idToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      if (!payload.email) return false;
+      sessionStorage.setItem('ef_user_email', payload.email);
+      sessionStorage.setItem('ef_id_token', idToken);
+      sessionStorage.setItem('ef_id_token_exp', String(payload.exp * 1000));
+      sessionStorage.removeItem('ef_auth_kind');
+      sessionStorage.removeItem(KA_KEY);
+      return true;
+    } catch (e) { return false; }
+  }
+  function _signinPage() {
+    var p = window.location.pathname || '';
+    return /^\/events(\.html)?$/.test(p) ? 'events' : /^\/dashboard(\.html)?$/.test(p) ? 'dashboard' : 'venue';
+  }
+  var _signinWired = false;
+  function signinWire(opts) {
+    opts = opts || {};
+    if (_signinWired) return;
+    _signinWired = true;
+    // A message left by /signin (Microsoft sign-in cancelled or refused).
+    try {
+      var flash = sessionStorage.getItem(SIGNIN_FLASH) || '';
+      sessionStorage.removeItem(SIGNIN_FLASH);
+      var errEl = document.getElementById('login-error');
+      if (flash && errEl) { errEl.textContent = flash; errEl.style.display = 'block'; }
+    } catch (e) {}
+    var ms = document.getElementById('ms-signin-btn');
+    if (ms && msEnabled()) {
+      ms.hidden = false;
+      ms.addEventListener('click', function () {
+        ms.disabled = true;
+        msStart().then(function (went) { if (!went) ms.disabled = false; }).catch(function () { ms.disabled = false; });
+      });
+    }
+    var form = document.getElementById('link-form');
+    if (form) {
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var input = document.getElementById('link-email');
+        var btn = document.getElementById('link-btn');
+        var msg = document.getElementById('link-msg');
+        var email = ((input && input.value) || '').trim();
+        if (!email || email.indexOf('@') === -1 || email.length > 200) {
+          if (msg) msg.textContent = 'Please enter your email address.';
+          return;
+        }
+        if (btn && btn.disabled) return;
+        if (btn) btn.disabled = true;
+        if (msg) msg.textContent = 'Sending...';
+        var slug = '';
+        try { slug = _urlClient() || (window.EF_VENUE_PICKER && EF_VENUE_PICKER.getActive ? EF_VENUE_PICKER.getActive() : '') || ''; } catch (e) {}
+        requestLink(slug, email, _signinPage()).then(function (d) {
+          if (msg) msg.textContent = (d && d.error) ? 'Something went wrong. Please try again in a minute.'
+            : 'If that address has access, a sign-in link is on its way. It can take a minute to arrive.';
+        }).catch(function () {
+          if (msg) msg.textContent = 'Something went wrong. Please try again in a minute.';
+        }).then(function () { if (btn) btn.disabled = false; });
+      });
+    }
+    if (opts.standaloneGoogle) {
+      initGoogleSignIn(function (response) { if (_storeGoogle(response)) window.location.reload(); }, { auto_select: false });
+    }
+  }
+  // A page without boot() asks for the one-hour pass to be kept fresh while it is in use.
+  function keepAlive() {
+    _renewOn = true;
+    if (!_kaPass() && _googleValid() && !_kaStartTried) { _kaStartTried = true; renewPass(true); }
+  }
+
   function getJson(type, slug) {
     var url = CONFIG.DATA_URL + '?type=' + encodeURIComponent(type) +
       (slug ? '&client=' + encodeURIComponent(slug) : '');
@@ -768,6 +939,9 @@ window.EF_SHELL = (function () {
     linkSession: linkSession,
     isLinkOnly: isLinkOnly,
     requestLink: requestLink,
+    signinWire: signinWire,
+    msFinish: msFinish,
+    keepAlive: keepAlive,
     getJson: getJson,
     demoActive: demoActive,
     setState: setState,

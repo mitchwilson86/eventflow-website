@@ -128,6 +128,12 @@
   to = "/venue.html"
   status = 200
 
+# SIGNIN_UNIFIED_V1: where Microsoft sends a person back after "Continue with Microsoft"
+[[redirects]]
+  from = "/signin"
+  to = "/signin.html"
+  status = 200
+
 [[redirects]]
   from = "/menus"
   to = "/menus.html"
