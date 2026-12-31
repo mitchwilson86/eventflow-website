@@ -32,6 +32,15 @@
     .vf-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .vf-check { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; font-size: 14px; color: var(--text-primary); cursor: pointer; margin-right: 10px; margin-bottom: 6px; }
     .vf-check input { width: 16px; height: 16px; accent-color: var(--teal); margin: 0; }
+    /* TRY_ASSISTANT_V1 */
+    #tryPanel textarea { width: 100%; min-height: 96px; font: inherit; font-size: 14px; padding: 10px 12px; border: 1px solid var(--border, #d7dee0); border-radius: 8px; resize: vertical; box-sizing: border-box; }
+    #tryPanel .try-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+    #tryPanel .try-note { font-size: 12px; color: var(--text-muted); margin-top: 10px; line-height: 1.5; }
+    #try_status { font-size: 13px; color: var(--text-secondary); }
+    #try_result .try-mail { margin-top: 14px; border: 1px solid var(--border, #d7dee0); border-left: 3px solid var(--teal, #15616D); border-radius: 8px; background: #fff; padding: 14px 16px; }
+    #try_result .try-subj { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+    #try_result .try-body { white-space: pre-wrap; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+    #try_result .try-flag { margin-top: 14px; font-size: 13px; padding: 10px 12px; border-radius: 8px; background: var(--bg-subtle, #f0f4f5); }
     /* GUEST_NOTE_SWITCHES_V1 */
     .gn-group { margin-bottom: 18px; }
     .gn-group .hint { display: block; margin-bottom: 8px; }
@@ -659,6 +668,21 @@
 
         <!-- ================= TAB: AI SETTINGS ================= -->
         <div class="vb-panel" id="panel-ai">
+          <!-- TRY_ASSISTANT_V1 (2026-12-31): type a made-up guest inquiry, read the reply the assistant would write.
+               Hidden until the backend returns try_assistant.available (Apps Script v13.53+). Nothing is sent. -->
+          <div class="panel" id="tryPanel" style="display:none;">
+            <h3>Try the assistant</h3>
+            <span style="display:block;margin-bottom:10px;font-size:13px;color:var(--text-secondary);">Type an inquiry the way a guest would, and read the reply the assistant would write for your venue. Nothing is sent to anyone.</span>
+            <textarea id="try_text" maxlength="1500" placeholder="Hi, I am planning a birthday dinner for about 20 people on a Saturday in March. Do you have a private space, and what would it cost?"></textarea>
+            <div class="try-row">
+              <button class="btn-primary" id="tryBtn" onclick="tryAssistant()">See the reply</button>
+              <button class="btn-secondary" id="tryExampleBtn" onclick="tryExample()">Use an example</button>
+              <span id="try_status"></span>
+            </div>
+            <div id="try_result"></div>
+            <div class="try-note">This is a practice run. Your calendar is not checked, so the reply will not confirm that a date is open. The wording can differ a little each time, as it does with real guests. Each reply takes about half a minute. You can do 10 tries a day. <span id="try_left"></span></div>
+          </div>
+
           <div class="panel">
             <h3>Voice</h3>
             <div class="vf-field">
@@ -1554,6 +1578,53 @@
     }).catch(function () { hwsBusy(false, ''); showMsg('That did not work. Please try again.', 'err'); });
   }
 
+  /* TRY_ASSISTANT_V1 (2026-12-31): "Try the assistant". One made-up inquiry at a time; the backend picks the venue
+     from the sign-in, counts the tries and never sends anything. */
+  var TRY = { busy: false, n: 0 };
+  var TRY_EXAMPLES = [
+    'Hi, I am planning a birthday dinner for about 20 people on a Saturday in March. Do you have a private space, and what would it cost?',
+    'Hello, we would like to host a rehearsal dinner for 45 guests in June. Can you tell me about your options and pricing?',
+    'Hi there, my team of 12 wants to do a holiday dinner on a weeknight in December. Do you have set menus for groups, and can you handle a couple of vegetarians and a nut allergy?',
+    'We are looking for a place for a 15 person client dinner next month. Is there parking nearby, and can we bring our own cake?'
+  ];
+  function tryExample() {
+    if (TRY.busy) return;
+    document.getElementById('try_text').value = TRY_EXAMPLES[TRY.n % TRY_EXAMPLES.length];
+    TRY.n++;
+  }
+  function tryLeft(n, unlimited) {
+    var el = document.getElementById('try_left');
+    if (unlimited || n == null) { el.textContent = ''; return; }
+    el.textContent = n === 1 ? 'You have 1 try left today.' : 'You have ' + n + ' tries left today.';
+  }
+  function tryBody(text) {
+    /* plain text, with the reply's own links made clickable (https only) */
+    return esc(text).replace(/\[([^\]\n]{1,200})\]\((https:\/\/[^\s)]{1,600})\)/g, function (m, label, url) {
+      return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
+    });
+  }
+  function tryAssistant() {
+    if (TRY.busy) return;
+    var text = document.getElementById('try_text').value.replace(/^\s+|\s+$/g, '');
+    var st = document.getElementById('try_status'), out = document.getElementById('try_result'), btn = document.getElementById('tryBtn');
+    if (text.length < 20) { st.textContent = 'Write a little more first, the way a guest would.'; return; }
+    TRY.busy = true; btn.disabled = true; document.getElementById('tryExampleBtn').disabled = true;
+    out.innerHTML = ''; st.textContent = 'The assistant is writing a reply. This takes about half a minute...';
+    var done = function () { TRY.busy = false; btn.disabled = false; document.getElementById('tryExampleBtn').disabled = false; };
+    api({ action: 'try_assistant', text: text }).then(function (res) {
+      done(); st.textContent = '';
+      if (res.error) { if (/unauthor|sign in|session/i.test(res.error)) { handleAuthError(res.error); return; } st.textContent = res.error; return; }
+      if (res.remaining != null) tryLeft(res.remaining, res.admin_unlimited === true);
+      if (res.limit === true) { st.textContent = res.message || 'You have used today\'s tries.'; btn.disabled = true; return; }
+      if (!res.success) { st.textContent = res.message || 'That did not work. Please try again.'; return; }
+      var r = res.result || {};
+      var html = '';
+      if (r.note) html += '<div class="try-flag">' + esc(r.note) + '</div>';
+      if (r.body) html += '<div class="try-mail">' + (r.subject ? '<div class="try-subj">Subject: ' + esc(r.subject) + '</div>' : '') + '<div class="try-body">' + tryBody(r.body) + '</div></div>';
+      out.innerHTML = html || '<div class="try-flag">No reply came back. Please try again.</div>';
+    }).catch(function () { done(); st.textContent = 'That did not work. Please try again in a minute.'; });
+  }
+
   function hwsPreview() {
     if (HWS.busy) return;
     clearMsg();
@@ -2205,6 +2276,7 @@
         document.getElementById('preparty_cake_decor_note').value = res.preparty.cake_decor_note || '';
         document.getElementById('preparty_ask_for').value = res.preparty.ask_for || '';
       }
+      if (res.try_assistant && res.try_assistant.available === true) document.getElementById('tryPanel').style.display = ''; /* TRY_ASSISTANT_V1 */
       if (res.guest_notes && res.guest_notes.available === true) { /* GUEST_NOTE_SWITCHES_V1 */
         GN.on = true; GN.onOk = res.guest_notes.preparty_on_ok === true;
         document.getElementById('gnLiveNote').style.display = res.guest_notes.live === true ? 'none' : '';
@@ -2316,7 +2388,7 @@
   ];
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function stays(p) {
-    return p.classList.contains('vb-editor-card') || !!p.closest('#panel-setup') || p.id === 'venueMapCard' ||
+    return p.classList.contains('vb-editor-card') || !!p.closest('#panel-setup') || p.id === 'venueMapCard' || p.id === 'tryPanel' ||
       !!p.querySelector('#spaceList, #kbList, #hwsSaveBtn, #gapSuggestList') ||
       (p.firstElementChild && p.firstElementChild.tagName === 'DETAILS');
   }
