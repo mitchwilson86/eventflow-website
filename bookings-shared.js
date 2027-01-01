@@ -81,6 +81,49 @@ async function bootstrapSupabaseFromGSI() {
   }
 }
 
+// LINK_SIGNIN_BRIDGE_V1 (2027-01-01): someone signed in to the dashboard with an emailed link has no Google
+// sign-in to hand to Supabase. The link-signin function checks the link with the dashboard script and, when the
+// address is on the Bookings access list, answers with a one-time code that is traded here for a session.
+let linkSigninNote = '';
+async function bootstrapSupabaseFromLink() {
+  const s = await getSupabase();
+  const { data: { session } } = await s.auth.getSession();
+  if (session) return true;
+  const ls = (window.EF_SHELL && EF_SHELL.linkSession) ? EF_SHELL.linkSession() : null;
+  if (!ls || !ls.token) return false;
+  try {
+    const r = await fetch(SUPABASE_URL + '/functions/v1/link-signin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON_KEY },
+      body: JSON.stringify({ session_token: ls.token })
+    });
+    const d = await r.json();
+    if (!d || !d.token_hash) {
+      if (d && d.error === 'no_bookings_access') linkSigninNote = 'Your email sign-in does not include Bookings yet. Ask EventFlow to add your address, or sign in with Google.';
+      else if (d && d.error === 'try_again') linkSigninNote = 'We could not sign you in just now. Please reload the page in a minute.';
+      return false;
+    }
+    const { error } = await s.auth.verifyOtp({ token_hash: d.token_hash, type: 'magiclink' });
+    if (error) { linkSigninNote = 'We could not sign you in just now. Please reload the page in a minute.'; return false; }
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+// Shows the sign-in screen even when the page's first-paint check hid it, with a note from the link sign-in if there is one.
+function showLoginScreen() {
+  Array.prototype.forEach.call(document.querySelectorAll('style'), function (st) {
+    if (/#login-screen\s*\{\s*display:\s*none/.test(st.textContent || '')) st.remove();
+  });
+  const ls = document.getElementById('login-screen');
+  if (ls) ls.style.display = 'flex';
+  const sm = document.getElementById('session-msg');
+  if (sm) sm.style.display = 'none';
+  const er = document.getElementById('login-error');
+  if (er && linkSigninNote && er.style.display !== 'block') { er.textContent = linkSigninNote; er.style.display = 'block'; }
+}
+
 async function signOut() {
   const s = await getSupabase();
   await s.auth.signOut();
@@ -210,6 +253,8 @@ window.currentUser = currentUser;
 window.signInWithGoogle = signInWithGoogle;
 window.signOut = signOut;
 window.bootstrapSupabaseFromGSI = bootstrapSupabaseFromGSI;
+window.bootstrapSupabaseFromLink = bootstrapSupabaseFromLink;
+window.showLoginScreen = showLoginScreen;
 window.loadUserVenues = loadUserVenues;
 window.esc = esc;
 window.fmtMoney = fmtMoney;

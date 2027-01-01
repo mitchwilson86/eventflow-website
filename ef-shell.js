@@ -284,7 +284,7 @@ window.EF_SHELL = (function () {
   // LINK_SESSION_NAV_V1 (2026-10-29): these pages accept only a Google sign-in for now, so someone
   // signed in with an emailed link (no Google session, e.g. an events manager on Microsoft 365) is not
   // sent to a sign-in screen they cannot use. The items come back as soon as there is a Google session.
-  var GOOGLE_ONLY_NAV = { bookings: 1, beo: 1 };   // SIGNIN_OTHER_PAGES_V1: the other four take any sign-in now
+  var GOOGLE_ONLY_NAV = {};   // LINK_SIGNIN_BRIDGE_V1: Bookings and BEO take an emailed-link sign-in too (SIGNIN_OTHER_PAGES_V1 freed the other four)
   // SIGNIN_UNIFIED_V1: a Microsoft sign-in (a pass with no Google sign-in behind it) counts the same way.
   function isLinkOnly() { return !_googleToken() && (!!linkSession() || _kaValid()); }
 
@@ -312,7 +312,7 @@ window.EF_SHELL = (function () {
           '<span class="venue-name" id="venue-name">' + esc(opts.venueName || '') + '</span>' +
         '</div>' +
         '<nav class="sidebar-nav">' + items +
-          (linkOnly ? '<div class="nav-note" style="padding:0.75rem 1rem;font-size:0.75rem;line-height:1.4;opacity:0.7;">Bookings and BEO need a Google sign-in for now.</div>' : '') +
+          '' +
         '</nav>' +
         '<div class="sidebar-footer">' +
           '<span class="user-email" id="user-email-sidebar">' + esc(email) + '</span>' +
