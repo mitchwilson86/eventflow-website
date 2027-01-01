@@ -143,8 +143,21 @@
   <div class="login-box">
     <div class="logo">EventFlow</div>
     <div class="subtitle">Menus</div>
-    <div class="login-divider">Sign in with Google</div>
-    <div id="google-signin-btn"></div>
+    <!-- SIGNIN_UNIFIED_V1: the same three ways in on every sign-in screen. No passwords. -->
+    <div class="ef-signin" id="ef-signin">
+      <form class="ef-si-form" id="link-form" novalidate>
+        <input type="email" id="link-email" placeholder="you@yourvenue.com" autocomplete="email" maxlength="200" aria-label="Your work email" />
+        <button type="submit" class="ef-si-link-btn" id="link-btn">Email me a sign-in link</button>
+        <div class="ef-si-msg" id="link-msg" role="status"></div>
+      </form>
+      <p class="ef-si-note">No password needed. The link works with any email account.</p>
+      <div class="login-divider">or</div>
+      <div id="google-signin-btn"></div>
+      <button type="button" class="ef-si-ms" id="ms-signin-btn" hidden>
+        <svg width="18" height="18" viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+        <span>Continue with Microsoft</span>
+      </button>
+    </div>
     <div class="login-error" id="login-error">Access denied.</div>
     <div class="login-session-msg" id="session-msg">Signing you in...</div>
   </div>
