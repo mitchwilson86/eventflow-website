@@ -795,7 +795,10 @@ window.EF_SHELL = (function () {
   }
   function _signinPage() {
     var p = window.location.pathname || '';
-    return /^\/events(\.html)?$/.test(p) ? 'events' : /^\/venue(\.html)?$/.test(p) ? 'venue' : 'dashboard';   // SIGNIN_OTHER_PAGES_V1
+    /* LINK_LANDS_WHERE_ASKED_V1: the link opens the page it was asked from. BEO needs a booking, so it opens Bookings. */
+    var m = p.match(/^\/(events|venue|dashboard|menus|campaigns|settings|notifications|bookings)(\.html)?$/);
+    if (m) return m[1];
+    return /^\/booking(\.html)?$/.test(p) ? 'bookings' : 'dashboard';
   }
   var _signinWired = false;
   function signinWire(opts) {

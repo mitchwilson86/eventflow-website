@@ -519,6 +519,7 @@
             <h3>Guest notes <span class="vb-h-hint">two short emails your guests can get from you</span></h3>
             <div class="gn-group">
               <div class="gn-title">Before your party</div>
+              <div class="hint gn-status" id="gn_status_preparty" style="display:none;"></div>
               <span class="hint">About a week before the event, the booked host gets one short email with the practical details from the "Before the party" card.</span>
               <label class="gn-opt"><input type="radio" name="gn_preparty" value=""> Party note: off</label>
               <label class="gn-opt"><input type="radio" name="gn_preparty" value="preview"> Party note: your events manager approves each one</label>
@@ -533,6 +534,7 @@
             </div>
             <div class="gn-group">
               <div class="gn-title">Book it again</div>
+              <div class="hint gn-status" id="gn_status_rebook" style="display:none;"></div>
               <span class="hint">About three months before the same time of year, last year's host gets one short email asking whether they would like to book again.</span>
               <label class="gn-opt"><input type="radio" name="gn_rebook" value=""> Book it again: off</label>
               <label class="gn-opt"><input type="radio" name="gn_rebook" value="preview"> Book it again: your events manager approves each one</label>
@@ -1156,6 +1158,25 @@
     document.getElementById('gn_preparty_on_hint').style.display = allow ? 'none' : '';
     gnPick('gn_preparty', GN.saved.preparty);
     gnPick('gn_rebook', GN.saved.rebook);
+    if (g.activity && typeof g.activity === 'object') gnStatus(g.activity); /* GUEST_NOTE_STATUS_V1: only a backend that sends it */
+  }
+  /* GUEST_NOTE_STATUS_V1: one plain line under each note. Nothing is shown for a note the backend could not read. */
+  function gnStatusText(a) {
+    if (!a || typeof a !== 'object') return '';
+    var parts = [];
+    var d = a.last_sent ? new Date(a.last_sent) : null;
+    if (d && !isNaN(d.getTime())) parts.push('Last one went out ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + '.');
+    else parts.push('None sent yet.');
+    var w = Number(a.waiting) || 0;
+    if (w > 0) parts.push(w + (w === 1 ? ' is' : ' are') + ' waiting for your events manager to approve.');
+    return parts.join(' ');
+  }
+  function gnStatus(act) {
+    [['gn_status_preparty', act.preparty], ['gn_status_rebook', act.rebook]].forEach(function (p) {
+      var el = document.getElementById(p[0]); if (!el) return;
+      var s = gnStatusText(p[1]);
+      el.textContent = s; el.style.display = s ? '' : 'none';
+    });
   }
   function gnChanged() { return gnRead('gn_rebook') !== GN.saved.rebook || gnRead('gn_preparty') !== GN.saved.preparty || gnBoxesChanged(); }
   function saveGuestNotes(afterFacts) {
