@@ -21,6 +21,22 @@
   <script src="/ef-shell.js" defer></script>
   <style>
     /* venue-facts field system (ported) */
+    /* VENUE_MAP_V1 (2027-01-02) */
+    .vm-wrap { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; }
+    .vm-drop { flex: none; width: 260px; max-width: 100%; height: 170px; border: 1.5px dashed var(--border); border-radius: 10px; background: #f8fafc;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; }
+    .vm-drop:hover, .vm-drop:focus-visible, .vm-drop.over { border-color: #15616D; outline: none; }
+    .vm-drop.has { border-style: solid; background: #fff; width: 440px; height: 300px; }
+    .vm-drop.busy { opacity: .6; cursor: progress; }
+    .vm-drop-in { text-align: center; font-size: 13px; color: var(--text-muted); padding: 10px; }
+    .vm-drop-in strong { display: block; color: var(--text-primary); font-weight: 600; margin-bottom: 4px; }
+    .vm-drop img { max-width: 100%; max-height: 100%; display: block; }
+    .vm-side { flex: 1; min-width: 220px; }
+    .vm-name { font-weight: 600; font-size: 14px; word-break: break-word; }
+    .vm-meta { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+    .vm-switch { display: flex; gap: 8px; align-items: center; margin-top: 12px; font-size: 14px; cursor: pointer; }
+    .vm-msg { font-size: 13px; margin-top: 8px; min-height: 18px; color: #b91c1c; }
+    .vm-msg.ok { color: #15803d; }
     .vf-field { margin-bottom: 16px; }
     .vf-field label { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
     .vf-field .hint { display: block; font-size: 11px; color: var(--text-muted); text-transform: none; letter-spacing: 0; font-weight: 400; margin-top: 3px; }
@@ -595,7 +611,33 @@
               <span class="vt-map-action" id="venueMapAction">Show ›</span>
             </button>
             <div id="venueMapBody" hidden>
-              <div class="vt-map-empty">No floor plan added yet. Your venue map will show here once it is added.</div>
+              <div class="vt-map-empty" id="venueMapOld">No floor plan added yet. Your venue map will show here once it is added.</div>
+              <!-- VENUE_MAP_V1 (2027-01-02): add, replace or remove the map. Hidden until the backend returns venue_map
+                   (Apps Script v13.56+); until then the line above shows, as before. The picture is made smaller in
+                   the browser before it is sent. -->
+              <div id="venueMapPanel" style="display:none;">
+                <div class="vm-wrap">
+                  <div class="vm-drop" id="vmDrop" role="button" tabindex="0" aria-label="Add a map picture">
+                    <div class="vm-drop-in" id="vmEmpty"><strong>Drop a picture here</strong><span>or click to choose one. JPG or PNG.</span></div>
+                    <img id="vmImg" alt="Venue map" style="display:none;">
+                  </div>
+                  <div class="vm-side">
+                    <div class="vm-name" id="vmName">No map yet</div>
+                    <div class="vm-meta" id="vmMeta">A floor plan or a simple sketch both work. Large pictures are made smaller for you.</div>
+                    <label class="vm-switch" id="vmGuestRow" style="display:none;">
+                      <input type="checkbox" id="vmGuest" onchange="vmSetGuest(this)">
+                      <span>The assistant may send this to guests</span>
+                    </label>
+                    <div class="vm-meta" id="vmGuestHint" style="display:none;">Off = only your team sees the map. Sending it to guests is not switched on yet, so this only records your choice.</div>
+                    <div class="vb-actions" id="vmActions" style="margin-top:10px;display:none;">
+                      <button class="btn-secondary" type="button" id="vmReplaceBtn" onclick="vmPick()">Replace</button>
+                      <button class="btn-secondary" type="button" id="vmRemoveBtn" onclick="vmRemove()">Remove</button>
+                    </div>
+                    <div class="vm-msg" id="vmMsg" role="status" aria-live="polite"></div>
+                  </div>
+                </div>
+                <input type="file" id="vmFile" accept="image/jpeg,image/png" style="display:none;">
+              </div>
             </div>
           </div>
           <div class="panel">
@@ -1144,6 +1186,133 @@
     var el = document.querySelector('input[name="' + name + '"]:checked');
     return el ? el.value : '';
   }
+  /* VENUE_MAP_V1 (2027-01-02): the venue's one map picture. The picture is redrawn smaller in the browser (longest
+     side 2000, JPG) before it is sent, so a phone photo of a floor plan fits. The backend checks the file again. */
+  var VM = { info: null, busy: false, MAX_SIDE: 2000, MAX_SOURCE: 25 * 1024 * 1024 };
+  function vmMsg(text, ok) { var m = document.getElementById('vmMsg'); m.textContent = text || ''; m.className = 'vm-msg' + (ok ? ' ok' : ''); }
+  function vmBusy(on) {
+    VM.busy = on;
+    document.getElementById('vmDrop').classList.toggle('busy', on);
+    ['vmReplaceBtn', 'vmRemoveBtn', 'vmGuest'].forEach(function (id) { document.getElementById(id).disabled = on; });
+  }
+  function vmWhen(iso) {
+    var t = new Date(iso);
+    return isNaN(t.getTime()) ? '' : t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  function vmFill(info, loadPicture) {
+    VM.info = info || { has: false };
+    var has = VM.info.has === true;
+    document.getElementById('vmDrop').classList.toggle('has', has);
+    document.getElementById('vmName').textContent = has ? (VM.info.name || 'Venue map') : 'No map yet';
+    document.getElementById('vmMeta').textContent = has ? (vmWhen(VM.info.updated_at) ? 'Saved ' + vmWhen(VM.info.updated_at) : 'Saved')
+      : 'A floor plan or a simple sketch both work. Large pictures are made smaller for you.';
+    ['vmGuestRow', 'vmGuestHint', 'vmActions'].forEach(function (id) { document.getElementById(id).style.display = has ? '' : 'none'; });
+    document.getElementById('vmGuest').checked = has && VM.info.guest_ok === true;
+    /* the row on the Spaces tab (VENUE_MAP_SLOT_V1): its subtitle, and open by itself the first time a map is there */
+    document.getElementById('venueMapSub').textContent = has ? (VM.info.guest_ok === true ? 'Added. The assistant may send it to guests.' : 'Added. Only your team sees it.') : 'Optional. No map added yet.';
+    document.getElementById('venueMapCard').setAttribute('data-has-map', has ? '1' : '0');
+    if (has && loadPicture && typeof window.efMapOpenIfUnset === 'function') window.efMapOpenIfUnset();
+    if (!has) {
+      document.getElementById('vmImg').style.display = 'none';
+      document.getElementById('vmImg').removeAttribute('src');
+      document.getElementById('vmEmpty').style.display = '';
+    } else if (loadPicture) {
+      api({ action: 'get_venue_map' }).then(function (res) {
+        if (!res || res.success !== true || !/^image\/(jpeg|png)$/.test(res.mime || '') || !/^[A-Za-z0-9+\/=]+$/.test(res.data_base64 || '')) return;
+        vmShow('data:' + res.mime + ';base64,' + res.data_base64);
+      }).catch(function () {});
+    }
+  }
+  function vmShow(src) {
+    var img = document.getElementById('vmImg');
+    img.src = src; img.style.display = '';
+    document.getElementById('vmEmpty').style.display = 'none';
+  }
+  function vmPick() { if (!VM.busy) document.getElementById('vmFile').click(); }
+  /* Redraws the chosen file on a white canvas, longest side 2000 at most, as a JPG. Resolves { dataUrl, base64 }. */
+  function vmShrink(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth, h = img.naturalHeight;
+          if (!w || !h) throw new Error('empty');
+          var k = Math.min(1, VM.MAX_SIDE / Math.max(w, h));
+          var c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+          var g = c.getContext('2d');
+          g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
+          g.drawImage(img, 0, 0, c.width, c.height);
+          var limit = (VM.info && VM.info.max_bytes) || 3 * 1024 * 1024;
+          var out = '';
+          [0.86, 0.7, 0.55].some(function (q) {
+            out = c.toDataURL('image/jpeg', q);
+            return (out.length - 23) * 3 / 4 <= limit;
+          });
+          URL.revokeObjectURL(url);
+          if ((out.length - 23) * 3 / 4 > limit) return reject(new Error('big'));
+          resolve({ dataUrl: out, base64: out.slice(out.indexOf(',') + 1) });
+        } catch (e) { URL.revokeObjectURL(url); reject(e); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('unreadable')); };
+      img.src = url;
+    });
+  }
+  function vmUpload(file) {
+    if (VM.busy || !file) return;
+    vmMsg('');
+    if (!/^image\/(jpeg|png)$/.test(file.type || '')) { vmMsg('The map has to be a JPG or PNG picture.'); return; }
+    if (file.size > VM.MAX_SOURCE) { vmMsg('That picture is too large. Please use one under 25 MB.'); return; }
+    vmBusy(true); vmMsg('Saving the map...', true);
+    var shown = '';
+    vmShrink(file).then(function (pic) {
+      shown = pic.dataUrl;
+      return api({ action: 'save_venue_map', file_base64: pic.base64, file_name: String(file.name || '').replace(/\.[A-Za-z0-9]+$/, '') + '.jpg' });
+    }).then(function (res) {
+      if (!res || res.success !== true) throw new Error((res && res.error) || 'The map could not be saved. Please try again.');
+      vmFill(res.venue_map, false);
+      vmShow(shown);
+      vmMsg('Map saved.', true);
+    }).catch(function (err) {
+      var m = err && err.message;
+      vmMsg(m === 'big' ? 'That picture is too detailed to shrink under 3 MB. Please try a smaller one.'
+        : (m === 'unreadable' || m === 'empty') ? 'That file could not be read as a picture.' : (m || 'The map could not be saved. Please try again.'));
+    }).then(function () { vmBusy(false); document.getElementById('vmFile').value = ''; });
+  }
+  function vmRemove() {
+    if (VM.busy || !VM.info || !VM.info.has) return;
+    if (!confirm('Remove the venue map? You can add a new one at any time.')) return;
+    vmBusy(true); vmMsg('');
+    api({ action: 'remove_venue_map' }).then(function (res) {
+      if (!res || res.success !== true) throw new Error((res && res.error) || 'Could not remove the map. Please try again.');
+      vmFill(res.venue_map, false);
+      vmMsg('Map removed.', true);
+    }).catch(function (err) { vmMsg(err.message || 'Could not remove the map. Please try again.'); })
+      .then(function () { vmBusy(false); });
+  }
+  function vmSetGuest(box) {
+    if (VM.busy) return;
+    var want = box.checked === true;
+    vmBusy(true); vmMsg('');
+    api({ action: 'set_venue_map_guest', guest_ok: want }).then(function (res) {
+      if (!res || res.success !== true) throw new Error((res && res.error) || 'Could not save. Please try again.');
+      vmFill(res.venue_map, false);
+      vmMsg('Saved.', true);
+    }).catch(function (err) { box.checked = !want; vmMsg(err.message || 'Could not save. Please try again.'); })
+      .then(function () { vmBusy(false); });
+  }
+  (function vmWire() {
+    var drop = document.getElementById('vmDrop'), file = document.getElementById('vmFile');
+    if (!drop || !file) return;
+    drop.addEventListener('click', vmPick);
+    drop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); vmPick(); } });
+    file.addEventListener('change', function () { vmUpload(file.files && file.files[0]); });
+    ['dragenter', 'dragover'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+    ['dragleave', 'drop'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+    drop.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) vmUpload(f); });
+  })();
+
   function gnFill(g) {
     GN.saved = { rebook: gnMode(g.rebook), preparty: gnMode(g.preparty) };
     if (g.settings && typeof g.settings === 'object') { /* GUEST_NOTE_SETTINGS_V1 */
@@ -2320,6 +2489,11 @@
         document.getElementById('preparty_cake_decor_note').value = res.preparty.cake_decor_note || '';
         document.getElementById('preparty_ask_for').value = res.preparty.ask_for || '';
       }
+      if (res.venue_map && typeof res.venue_map === 'object') { /* VENUE_MAP_V1 */
+        document.getElementById('venueMapOld').style.display = 'none';
+        document.getElementById('venueMapPanel').style.display = '';
+        vmFill(res.venue_map, true);
+      }
       if (res.try_assistant && res.try_assistant.available === true) document.getElementById('tryPanel').style.display = ''; /* TRY_ASSISTANT_V1 */
       if (res.guest_notes && res.guest_notes.available === true) { /* GUEST_NOTE_SWITCHES_V1 */
         GN.on = true; GN.onOk = res.guest_notes.preparty_on_ok === true;
@@ -2600,6 +2774,8 @@
     try { mapStored = localStorage.getItem(MAP_KEY); } catch (e) {}
     setMap(new URLSearchParams(location.search).get('map') === 'preview' ? true
       : mapStored != null ? mapStored === '1' : mapCard.getAttribute('data-has-map') === '1');
+    /* VENUE_MAP_V1: a venue that has a map sees the row open, unless this viewer chose to keep it closed. */
+    window.efMapOpenIfUnset = function () { if (mapStored == null && !mapCard.classList.contains('open')) setMap(true); };
     mapTog.addEventListener('click', function () {
       var open = !mapCard.classList.contains('open');
       if (document.startViewTransition && !calm) document.startViewTransition(function () { setMap(open); }); else setMap(open);
