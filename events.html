@@ -105,6 +105,21 @@
     .ev-preview-note { padding:8px 10px; border-radius:8px; background:#fef3c7; color:#92400e; font-size:0.85rem; margin-bottom:6px; }
     .ev-closed-stop { margin-top:8px; font-size:0.85rem; color:#9a3412; display:none; gap:6px; align-items:center; }
     .ev-closed-stop.on { display:flex; }
+    /* SIX_STAGES_V1 (2027-01-02): six plain booking stages, worked out on the page from the recap's own words */
+    .ev-stages { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; align-items:center; }
+    .ev-stages-label { font-size:0.8rem; color:var(--text-muted); margin-right:2px; }
+    .ev-stg { border:1px solid var(--border); background:var(--bg-inset, #f8fafc); border-radius:8px; padding:5px 11px; font:inherit; font-size:0.84rem;
+      cursor:pointer; color:var(--text-secondary); }
+    .ev-stg b { color:var(--text-primary); margin-left:5px; }
+    .ev-stg.on { background:#15616D; border-color:#15616D; color:#fff; }
+    .ev-stg.on b { color:#fff; }
+    .ev-stg:disabled { opacity:0.5; cursor:default; }
+    .ev-stg-clear { border:none; background:transparent; font:inherit; font-size:0.82rem; color:var(--text-muted); cursor:pointer; text-decoration:underline; }
+    .ev-chip { display:inline-block; border-radius:999px; padding:2px 10px; font-size:0.74rem; font-weight:600; margin-right:7px; vertical-align:1px;
+      background:#e3f1f3; color:#15616D; }
+    .ev-chip.s-inquiry, .ev-chip.s-talking { background:#eef2f6; color:#475569; }
+    .ev-chip.s-ready { background:#fff0e0; color:#9a4a00; }
+    .ev-chip.s-booked { background:#dcfce7; color:#166534; }
   </style>
 </head>
 <body>
@@ -162,6 +177,7 @@
           <h3>Every open event <span class="ev-updated" id="ev-updated"></span></h3>
           <div class="ev-gs-bar" id="ev-gs-bar"></div>
           <div class="ev-summary" id="ev-tabs"></div>
+          <div class="ev-stages" id="ev-stages"></div>
           <div class="ev-tools">
             <input type="search" id="ev-search" placeholder="Search a guest, company or date" aria-label="Search events" oninput="renderList()" />
           </div>
@@ -210,6 +226,50 @@ const MOVES = [
   { status: 'needs_you', label: 'Needs you' },
   { status: 'closed', label: 'Closed (not happening)' }
 ];
+/* SIX_STAGES_V1 (2027-01-02): six plain booking stages. Page only: the stage is read from what the recap already
+   wrote (its own wording before any note or move, kept in it.auto), so the recap and its email are unchanged.
+   Wording the page does not know falls back to Talking, never to a later stage. */
+const STAGES = [
+  { key: 'inquiry', label: 'Inquiry' },
+  { key: 'talking', label: 'Talking' },
+  { key: 'held', label: 'Date held' },
+  { key: 'menu', label: 'Menu' },
+  { key: 'ready', label: 'Ready to book' },
+  { key: 'booked', label: 'Booked' }
+];
+let stageFilter = '';
+function stageOf(it) {
+  const a = (it && it.auto) || it || {};
+  const s = String(a.stage || '');
+  if (a.owner === 'booked' || a.section === 'coming_up' || /^Booked\b/.test(s)) return 'booked';
+  if (/^Menu chosen/.test(s)) return 'ready';
+  if (/^Choosing their menu/.test(s)) return 'menu';
+  if (/^Hold could not be placed/.test(s)) return (it && it.is_new) ? 'inquiry' : 'talking';
+  if (/^Courtesy hold/.test(s) || / hold$/.test(s) || /hold worth a look$/.test(s) || /still on the calendar$/.test(s) || /with a \$[\d,]+ deposit$/.test(s)) return 'held';
+  return (it && it.is_new) ? 'inquiry' : 'talking';
+}
+function stageLabel(key) { for (let k = 0; k < STAGES.length; k++) if (STAGES[k].key === key) return STAGES[k].label; return ''; }
+function renderStages() {
+  const el = document.getElementById('ev-stages');
+  const open = EV.items.filter(function (it) { return it.section !== 'closed'; });
+  if (!open.length) { el.innerHTML = ''; return; }
+  const n = {};
+  open.forEach(function (it) { const k = stageOf(it); n[k] = (n[k] || 0) + 1; });
+  if (stageFilter && !n[stageFilter]) stageFilter = '';
+  el.innerHTML = '<span class="ev-stages-label">By stage</span>' + STAGES.map(function (s) {
+    const c = n[s.key] || 0;
+    return '<button type="button" class="ev-stg' + (s.key === stageFilter ? ' on' : '') + '" data-stage="' + s.key + '" aria-pressed="' + (s.key === stageFilter ? 'true' : 'false') + '"' +
+      (c ? '' : ' disabled') + '>' + esc(s.label) + '<b>' + c + '</b></button>';
+  }).join('') + (stageFilter ? '<button type="button" class="ev-stg-clear" data-stage="">Show all stages</button>' : '');
+  el.querySelectorAll('[data-stage]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      const k = b.getAttribute('data-stage');
+      stageFilter = (k === stageFilter) ? '' : k;
+      if (stageFilter) activeTab = 'all';   // a stage is counted across every open event, so the list shows them all
+      renderTabs(); renderStages(); renderList();
+    });
+  });
+}
 let openForm = '';   // the item key whose note form is open
 /* GUEST_STOPS_V1 (2026-10-16): the stop buttons. GS comes from get_events (guest_stops); visible is false unless the
    venue's switch is on (or preview, for admins), and then nothing below draws a single button. */
@@ -298,6 +358,7 @@ function loadEvents(slug, keepPlace) {
     const focusKey = deepLinkDone ? '' : applyDeepLink();
     renderGsBar();
     renderTabs();
+    renderStages();
     renderList();
     renderTidy();
     if (focusKey) scrollToCard(focusKey);
@@ -318,7 +379,7 @@ function renderTabs() {
       esc(s.label) + '<b>' + n + '</b></button>';
   }).join('');
   document.querySelectorAll('.ev-tab').forEach(function (b) {
-    b.addEventListener('click', function () { activeTab = b.getAttribute('data-tab'); renderTabs(); renderList(); });
+    b.addEventListener('click', function () { activeTab = b.getAttribute('data-tab'); stageFilter = ''; renderTabs(); renderStages(); renderList(); });
   });
 }
 
@@ -387,7 +448,7 @@ function cardHtml(it, i) {
   return '<div class="ev-card ' + cls + '" data-card="' + esc(it.key) + '">' +
     '<div class="ev-name">' + esc(it.name) + (it.is_new ? '<span class="ev-new">NEW</span>' : '') + flag + '</div>' +
     (facts(it) ? '<div class="ev-facts">' + facts(it) + '</div>' : '') +
-    '<div class="ev-stage"><strong>' + esc(it.stage) + '.</strong> ' + esc(it.detail || '') + '</div>' +
+    '<div class="ev-stage"><span class="ev-chip s-' + stageOf(it) + '">' + esc(stageLabel(stageOf(it))) + '</span><strong>' + esc(it.stage) + '.</strong> ' + esc(it.detail || '') + '</div>' +
     '<div class="ev-next' + (you ? ' you' : '') + '">Next: ' + esc(it.next || '') + '</div>' +
     notesHtml(it) +
     stopBadgeHtml(it) +
@@ -635,8 +696,9 @@ function wireForms(el) {
 function renderList() {
   const q = (document.getElementById('ev-search').value || '').trim().toLowerCase();
   const match = function (it) {
+    if (stageFilter && stageOf(it) !== stageFilter) return false;
     if (!q) return true;
-    return [it.name, it.company, it.email, it.date, fmtDay(it.date), it.stage, it.room].join(' ').toLowerCase().indexOf(q) !== -1;
+    return [it.name, it.company, it.email, it.date, fmtDay(it.date), it.stage, stageLabel(stageOf(it)), it.room].join(' ').toLowerCase().indexOf(q) !== -1;
   };
   const el = document.getElementById('ev-list');
   const groups = (activeTab === 'all' ? SECTIONS.filter(function (s) { return s.key !== 'all' && s.key !== 'closed' && s.key !== 'stopped'; }) : SECTIONS.filter(function (s) { return s.key === activeTab; }));
@@ -649,7 +711,7 @@ function renderList() {
     html += list.map(function (x) { return cardHtml(x.it, x.i); }).join('');
   });
   if (!html) {
-    el.innerHTML = '<div class="ev-empty">' + (q ? 'No events match "' + esc(q) + '".' : activeTab === 'needs_you' ? 'Nothing needs you right now.' : 'Nothing here right now.') + '</div>';
+    el.innerHTML = '<div class="ev-empty">' + (q ? 'No events match "' + esc(q) + '".' : stageFilter ? 'No open events at this stage.' : activeTab === 'needs_you' ? 'Nothing needs you right now.' : 'Nothing here right now.') + '</div>';
     return;
   }
   el.innerHTML = html;
